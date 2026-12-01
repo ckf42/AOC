@@ -3,9 +3,9 @@
 My solutions for [AOC](https://adventofcode.com/)
 
 Language:
-* python (3.11; major)
-* ruby (3.2; only a few, no clue when I wrote these)
+* python (~~3.11~~ 3.14; major)
 * c++ (17; porting)
+* ruby (3.2; only a few, no clue when I wrote these)
 
 Put `session` cookie in the top directory and (for python to see `util.py`) copy `AOCInit` to every subdirectory
 
@@ -18,6 +18,12 @@ Third party python libraries:
 
 Third party c++ libraries:
 * [re2](https://github.com/google/re2)
+
+## TODO
+
+* finish previous years
+* rewrite `util.py`
+* rm ruby
 
 ## Progress
 
