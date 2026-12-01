@@ -1,6 +1,5 @@
 import dataclasses as _dc
 import functools as _ft
-import collections as _coll
 import heapq as _hq
 import itertools as _it
 import math as _math
@@ -9,13 +8,12 @@ import time as _time
 import typing as _tp
 import urllib.error as _ule
 import urllib.request as _ulq
-from pathlib import Path as _Path
 
 # check inf and nan
 from math import isinf as _isinf
 from math import isnan as _isnan
+from pathlib import Path as _Path
 from typing import TypeAlias as _TypeAlias
-
 
 if __name__ == "__main__":
     exit()
@@ -42,11 +40,10 @@ def identity(x):
 
 
 def getInput(d: int, y: int, force: bool = False) -> str:
-    """
-    fetch input file from AOC website and cache for later use
+    """Fetch input file from AOC website and cache for later use.
 
     Parameters
-    -----
+    ----------
     d: int
         an integer representing the day
 
@@ -59,7 +56,7 @@ def getInput(d: int, y: int, force: bool = False) -> str:
         defaults to False
 
     Returns
-    -----
+    -------
     str
     the input for question of day `d` in year `y` fetched from the website
     the same input str will be written in cwd with filename `input{d}`.
@@ -72,6 +69,7 @@ def getInput(d: int, y: int, force: bool = False) -> str:
     if needed to fetch from the website,
     it is expected to see a file named `session` in the parent dir of
     cwd that contains only the session cookie
+
     """
     try:
         if force:
@@ -106,22 +104,22 @@ def getInput(d: int, y: int, force: bool = False) -> str:
 
 
 def asGrid(inp: str) -> tuple[list[str], int, int]:
-    """
-    Split the input as grid and return also its dimension
+    """Split the input as grid and return also its dimension.
 
     Parameters
-    -----
+    ----------
     inp: str
         the input, typically from getInput()
 
     Returns
-    -----
+    -------
     A tuple containing list of str (the grid itself), the number of rows, and the number of cols.
 
     Note
     -----
     Does not check if the input is really a 2D grid.
     Leading and trailing whitespaces of inp will be removed BUT NOT for the lines itself
+
     """
     grid = inp.strip().splitlines()
     return grid, len(grid), len(grid[0])
@@ -130,11 +128,10 @@ def asGrid(inp: str) -> tuple[list[str], int, int]:
 def firstSuchThat(
     arr: _tp.Iterable[_T], cond: _tp.Callable[[_T], bool]
 ) -> _tp.Union[tuple[int, _T], tuple[None, None]]:
-    """
-    find the first element that the condition holds
+    """Find the first element that the condition holds.
 
     Parameters
-    -----
+    ----------
     arr: Iterable[T]
         the input array search. If a generator, will be consumed
 
@@ -143,7 +140,7 @@ def firstSuchThat(
         whether the value should be accepted
 
     Returns
-    -----
+    -------
     a tuple of type tuple[int, T] where the entries are
         the index of the first element which `cond` returns true
         and the value of that element
@@ -153,18 +150,22 @@ def firstSuchThat(
     -----
     If `arr` is a generator, it will be consumed after the returned element,
     or the whole `arr` will be consumed if no such element is found
+
     """
     return next(((idx, ele) for idx, ele in enumerate(arr) if cond(ele)), (None, None))
 
 
 def firstIdxSuchThat(
-    arr: _tp.Sequence[_T], cond: _tp.Callable[[_T], bool], s: int = 0, e: _tp.Optional[int] = None, step: int = 1
-) -> _tp.Optional[int]:
-    """
-    find the index of the first element that the condition holds
+    arr: _tp.Sequence[_T],
+    cond: _tp.Callable[[_T], bool],
+    s: int = 0,
+    e: int | None = None,
+    step: int = 1,
+) -> int | None:
+    """Find the index of the first element that the condition holds.
 
     Parameters
-    -----
+    ----------
     arr: Sequence[T]
         the input array search. If a generator, will be consumed
 
@@ -186,7 +187,7 @@ def firstIdxSuchThat(
         defaults to 1
 
     Returns
-    -----
+    -------
     int that denotes the index of the first element (in `arr`)
         which `cond` returns true
         or None if no such element exists in `arr`
@@ -197,21 +198,18 @@ def firstIdxSuchThat(
 
     If `arr` is a generator, it will be consumed after the returned element,
     or the whole `arr` will be consumed if no such element is found
+
     """
-    if e is None:
-        e = len(arr)
-    else:
-        e = min(e, len(arr))
+    e = len(arr) if e is None else min(e, len(arr))
     assert e is not None
     return next((idx * step + s for (idx, ele) in enumerate(arr[s:e:step]) if cond(ele)), None)
 
 
 def lastSuchThat(arr: _tp.Iterable[_T], cond: _tp.Callable[[_T], bool]) -> _tp.Union[tuple[int, _T], tuple[None, None]]:
-    """
-    find the last element that the condition holds. similar to `firstSuchThat`
+    """Find the last element that the condition holds. similar to `firstSuchThat`.
 
     Parameters
-    -----
+    ----------
     arr: Iterable[T]
         the input array search. If a generator, will be consumed
 
@@ -220,7 +218,7 @@ def lastSuchThat(arr: _tp.Iterable[_T], cond: _tp.Callable[[_T], bool]) -> _tp.U
         whether the value should be accepted
 
     Returns
-    -----
+    -------
     a tuple of type tuple[int, T] where the entries are
         the index of the last element which `cond` returns true
         and the value of that element
@@ -233,6 +231,7 @@ def lastSuchThat(arr: _tp.Iterable[_T], cond: _tp.Callable[[_T], bool]) -> _tp.U
 
     Slower than firstSuchThat on [::-1] as it always go through whole arr
     Only use if you cannot reverse arr (e.g. arr is generator)
+
     """
     lastTrue: _tp.Union[tuple[int, _T], tuple[None, None]] = (None, None)
     while (o := next(filter(lambda t: cond(t[1]), enumerate(arr)), None)) is not None:
@@ -243,11 +242,10 @@ def lastSuchThat(arr: _tp.Iterable[_T], cond: _tp.Callable[[_T], bool]) -> _tp.U
 def firstAccumSuchThat(
     arr: _tp.Iterable[_T], func: _tp.Callable[[_T, _T], _T], cond: _tp.Callable[[_T], bool]
 ) -> _tp.Union[tuple[int, _T, _T], tuple[None, None, None]]:
-    """
-    find the first element that the condition holds cumulatively
+    """Find the first element that the condition holds cumulatively.
 
     Parameters
-    -----
+    ----------
     arr: Iterable[T]
         the input array search. If a generator, will be consumed
 
@@ -261,7 +259,7 @@ def firstAccumSuchThat(
         whether the value should be accepted
 
     Returns
-    -----
+    -------
     a tuple of type tuple[int, T, T] where the entries are
         the index of the first element until which `cond` returns true
             on the cumulative operation via `func`
@@ -273,6 +271,7 @@ def firstAccumSuchThat(
     -----
     If `arr` is a generator, it will be consumed after the returned element,
     or the whole `arr` will be consumed if no such element is found
+
     """
     return next(
         ((idx, ele, acc) for (idx, ele, acc) in zip(_it.count(0), arr, _it.accumulate(arr, func)) if cond(acc)),
@@ -283,12 +282,10 @@ def firstAccumSuchThat(
 def lastAccumSuchThat(
     arr: _tp.Iterable[_T], func: _tp.Callable[[_T, _T], _T], cond: _tp.Callable[[_T], bool]
 ) -> _tp.Union[tuple[int, _T, _T], tuple[None, None, None]]:
-    """
-    find the last element that the condition holds cumulativly.
-    similar to firstAccumSuch that
+    """Find the last element that the condition holds cumulativly, similar to firstAccumSuch that.
 
     Parameters
-    -----
+    ----------
     arr: Iterable[T]
         the input array search. If a generator, will be consumed
 
@@ -303,7 +300,7 @@ def lastAccumSuchThat(
         whether the value should be accepted
 
     Returns
-    -----
+    -------
     a tuple of type tuple[int, T, T] where the entries are
         the index of the last element until which `cond` returns true
             on the cumulative operation via `func`
@@ -315,6 +312,7 @@ def lastAccumSuchThat(
     -----
     If `arr` is a generator, it will be consumed after the returned element,
     or the whole `arr` will be consumed if no such element is found
+
     """
     lastTrue: _tp.Union[tuple[int, _T, _T], tuple[None, None, None]] = (None, None, None)
     while (
@@ -336,8 +334,7 @@ def flatten(arr: _tp.Iterable[_T], level: _tp.Literal[1]) -> tuple[_T]: ...
 @_tp.overload
 def flatten(arr: _tp.Any, level: int) -> _tp.Any: ...
 def flatten(arr, level=1):
-    """
-    flatten an iterable of iterables
+    """Flatten an iterable of iterables.
 
     Parameter
     -----
@@ -350,16 +347,17 @@ def flatten(arr, level=1):
         if negative (e.g. -1), will try to flatten every nested objects
         defaults to 1 (only flatten the first level)
 
-    Return
-    -----
+    Return:
+    ------
     a tuple containing the flattened result
     if `arr` is not iterable, will return `arr` itself
     if `arr` is iterable but contains no iterable,
         will return its items wrapped in a tuple
 
-    Note
-    -----
+    Note:
+    ----
     will also flatten str to tuple of single-char string (as it is iterable)
+
     """
     if isinstance(arr, _tp.Iterable) and level != 0:
         return tuple(
@@ -374,11 +372,10 @@ def flatten(arr, level=1):
 
 
 def cycInd(arr: _tp.Sequence[_T], index: int) -> _T:
-    """
-    access a sequence with arbitrary index
+    """Access a sequence with arbitrary index.
 
     Parameters
-    -----
+    ----------
     arr: Sequence[T]
         the sequence to access
 
@@ -386,7 +383,7 @@ def cycInd(arr: _tp.Sequence[_T], index: int) -> _T:
         the index of the target element
 
     Returns
-    -----
+    -------
     T, an element in `arr` with the index `index`
     this function extends the usual indexing such that
         `index` larger than `len(arr)` will loop around from the start
@@ -396,6 +393,7 @@ def cycInd(arr: _tp.Sequence[_T], index: int) -> _T:
     -----
     Vanilla python syntax only accepts indices in [-len, len)
     this function allows arbitrary index (but not for slicing)
+
     """
     return arr[index % len(arr)]
 
@@ -405,31 +403,30 @@ def prod(arr: _tp.Iterable[int]) -> int: ...
 @_tp.overload
 def prod(arr: _tp.Iterable[float]) -> float: ...
 def prod(arr):
-    """
-    compute the product of elements. similar to the builtin `sum`
+    """Compute the product of elements. similar to the builtin `sum`.
 
     Parameters
-    -----
+    ----------
     arr: Iterable[float]
         an iterable that contains the numbers in question
 
     Returns
-    -----
+    -------
     a float that denotes the product of elements in `arr`
 
     Note
     -----
     `arr` will be consumed if it is a generator
+
     """
     return _ft.reduce(mul, arr)
 
 
 def splitAt(arr: _tp.Sequence[_T], index: int) -> tuple[_tp.Sequence[_T], _tp.Sequence[_T]]:
-    """
-    split a sequence at the given location
+    """Split a sequence at the given location.
 
     Parameters
-    -----
+    ----------
     arr: Sequence[T]
         the sequence in question
 
@@ -437,7 +434,7 @@ def splitAt(arr: _tp.Sequence[_T], index: int) -> tuple[_tp.Sequence[_T], _tp.Se
         the index to cutoff
 
     Returns
-    -----
+    -------
     a tuple of two sequence of the same type as `arr`
     the first entry contains elements of `arr` up until index `arr`, with length `index`
     the second entry contains the remaining elements in `arr`,
@@ -447,16 +444,16 @@ def splitAt(arr: _tp.Sequence[_T], index: int) -> tuple[_tp.Sequence[_T], _tp.Se
     Note
     -----
     syntax sugar
+
     """
     return (arr[:index], arr[index:])
 
 
 def splitBy(arr: _tp.Iterable[_T], cond: _tp.Callable[[_T], bool]) -> tuple[tuple[_T, ...], tuple[_T, ...]]:
-    """
-    split elements according to given condition
+    """Split elements according to given condition.
 
     Parameters
-    -----
+    ----------
     arr: Iterable[T]
         the iterable to be split
 
@@ -468,6 +465,7 @@ def splitBy(arr: _tp.Iterable[_T], cond: _tp.Callable[[_T], bool]) -> tuple[tupl
     a tuple containing two tuples of elements from `arr`
     the first tuple contains elements such that `cond` gives True
     the second tuple contains elements such that `cond` gives False
+
     """
     trueBucket = list()
     falseBucket = list()
@@ -480,11 +478,10 @@ def splitBy(arr: _tp.Iterable[_T], cond: _tp.Callable[[_T], bool]) -> tuple[tupl
 
 
 def getInts(s: str, allowNegative: bool = True) -> tuple[int, ...]:
-    """
-    get only the integers in a string
+    """Get only the integers in a string.
 
     Parameters
-    -----
+    ----------
     s: str
         the string to look at
 
@@ -493,32 +490,32 @@ def getInts(s: str, allowNegative: bool = True) -> tuple[int, ...]:
         defaults to True
 
     Returns
-    -----
+    -------
     a tuple of int that contains all (signed, if `allowNegative` is True) integers
         that appear in `s`
+
     """
     return tuple(int(match) for match in _re.findall((r"-?" if allowNegative else r"") + r"\d+", s))
 
 
 def getFloats(s: str) -> tuple[float, ...]:
-    """
-    get only the floats in a string
+    """Get only the floats in a string.
 
     Parameters
-    -----
+    ----------
     s: str
         the string to look at
 
     Returns
-    -----
+    -------
     a tuple of float that contains all (signed) floats that appear in `s`
+
     """
     return tuple(float(match) for match in _re.findall(r"-?\d+(?:\.\d+)?", s))
 
 
 def splitIntoGp(arr: _tp.Sequence[_T], gpSize: int, allowRemain: bool = True) -> tuple[tuple[_T, ...], ...]:
-    """
-    grouping elements in a sequence by their order
+    """Grouping elements in a sequence by their order.
 
     Parameter
     -----
@@ -532,22 +529,23 @@ def splitIntoGp(arr: _tp.Sequence[_T], gpSize: int, allowRemain: bool = True) ->
         determine if the last group may have size smaller than `gpSize`
         defaults to True
 
-    Return
-    -----
+    Return:
+    ------
     a tuple of tuples that contains elements in `arr`
     the tuples will be `arr[0:gpSize]`, `arr[gpSize:2 * gpSize]`, and so on
     each tuple will have `gpSize` elements
     (except possibly the last tuple, if `allowRemain` is True)
 
-    Error
+    Error:
     -----
     If `allowRemain` is False
         but `arr` is not of length of a integer multiple of `gpSize`,
         will raise `IndexError` for index out of range
 
-    NOTE
-    -----
+    NOTE:
+    ----
     In 3.12, itertools has `batched`. Should switch to that if we hit 3.12
+
     """
     return tuple(
         tuple(arr[gpInit : (min(gpInit + gpSize, len(arr)) if allowRemain else gpInit + gpSize)])
@@ -556,11 +554,10 @@ def splitIntoGp(arr: _tp.Sequence[_T], gpSize: int, allowRemain: bool = True) ->
 
 
 def takeFromEvery(arr: _tp.Sequence[_T], gpSize: int, idx: int, takeFromRemain: bool = True) -> tuple[_T, ...]:
-    """
-    take an element in a sequence once every given amount
+    """Take an element in a sequence once every given amount.
 
     Parameters
-    -----
+    ----------
     arr: Sequence[T]
         a sequence that contains the elements in question
 
@@ -580,6 +577,7 @@ def takeFromEvery(arr: _tp.Sequence[_T], gpSize: int, idx: int, takeFromRemain: 
     the elements are `arr[idx]`, `arr[idx + gpSize]`, `arr[idx + 2 * gpSize]`, and so on
     if `takeFromRemain` is False, will only take `arr[idx + k * gpSize]`
         if `len(arr) >= (k + 1) * gpSize` (`[k * gpSize:(k + 1) * gpSize]` is valid)
+
     """
     return tuple(_it.islice(arr, idx, None if takeFromRemain else (len(arr) // gpSize) * gpSize, gpSize))
 
@@ -593,8 +591,7 @@ def sub(
     originalSym: _tp.Iterable[_T], targetSym: _tp.Iterable[_S], arr: _tp.Iterable[_T], discard: _tp.Literal[False]
 ) -> tuple[_tp.Union[_T, _S], ...]: ...
 def sub(originalSym, targetSym, arr, discard=False):
-    """
-    create a copy of the collection with its entry replaced
+    """Create a copy of the collection with its entry replaced.
 
     Parameter
     -----
@@ -616,21 +613,21 @@ def sub(originalSym, targetSym, arr, discard=False):
         defaults to False
 
     Returns
-    -----
+    -------
     a tuple containing the entries in `arr` with symbols in `originalSym`
         replaced with the corresponding one in `targetSym`
     if `discard` is True, symbols in `arr` but not in `originalSym` are discarded
+
     """
     replacementDict = dict(zip(originalSym, targetSym))
     return tuple(replacementDict.get(c, c) for c in arr if not discard or c in replacementDict)
 
 
 def subChar(originalSym: str, targetSym: str, s: str) -> str:
-    """
-    substitute characters in a string
+    """Substitute characters in a string.
 
     Parameters
-    -----
+    ----------
     originalSym: str
         the characters to look up in `s`
 
@@ -649,16 +646,16 @@ def subChar(originalSym: str, targetSym: str, s: str) -> str:
     Note
     -----
     wrapper of str.translate
+
     """
     return s.translate(str.maketrans(originalSym, targetSym))
 
 
 def multiMap(arr: _tp.Iterable[_T], funcTuple: tuple[_tp.Callable[[_T], _S], ...]) -> tuple[tuple[_S, ...], ...]:
-    """
-    `map` with multiple functions
+    """`map` with multiple functions.
 
     Parameters
-    -----
+    ----------
     arr: Iterable[T]
         the sequence in question
 
@@ -669,44 +666,42 @@ def multiMap(arr: _tp.Iterable[_T], funcTuple: tuple[_tp.Callable[[_T], _S], ...
     -----
     a tuple of tuples each containing the images of a function in `funcTuple`
     `multiMap[i]` is the image of `funcTuple[i]` on `arr`
+
     """
     return tuple(tuple(map(f, arr)) for f in funcTuple)
 
 
 def takeApart(seq: _tp.Sequence[_tp.Sequence[_T]]) -> tuple[tuple[_T, ...], ...]:
-    """
-    splitting sequences of sequences
+    """Splitting sequences of sequences.
 
     Parameter
     -----
     seq: Sequence[Sequence]
         a sequence of sequences. At least contain one sequence
 
-    Return
-    -----
+    Return:
+    ------
     a tuple of tuples of elements from `seq`
     `takeApart[i]` contains the `i`th element in every sequence with order preserved
     `len(takeApart) == len(seq[0])` and `len(takeApart[i]) == len(seq)`
     all sequences are truncated to the shortest one
 
-    NOTE
-    -----
+    NOTE:
+    ----
     Old behavior is to truncate to `len(seq[0])`
         and raise IndexError if `seq[0]` is not the shortest
+
     """
     return tuple(zip(*seq))
 
 
 def transpose(seq: _tp.Sequence[_tp.Sequence[_T]]) -> tuple[tuple[_T, ...], ...]:
-    """
-    alias of `takeApart`
-    """
+    """Alias of `takeApart`."""
     return takeApart(seq)
 
 
 def takeApartPad(seq: _tp.Sequence[_tp.Sequence[_T]], pad: _T) -> tuple[tuple[_T, ...], ...]:
-    """
-    splitting sequences of sequences, but with paddings
+    """Splitting sequences of sequences, but with paddings.
 
     Parameter
     -----
@@ -716,24 +711,23 @@ def takeApartPad(seq: _tp.Sequence[_tp.Sequence[_T]], pad: _T) -> tuple[tuple[_T
     pad: T
         the item to pad short sequences with
 
-    Return
-    -----
+    Return:
+    ------
     a tuple of tuples of elements from `seq`
     `takeApart[i]` contains the `i`th element in every sequence with order preserved
     `len(takeApart) == len(seq[0])` and `len(takeApart[i]) == len(seq)`
     all sequences are padded to the longest one with `pad`
 
-    NOTE
-    -----
+    NOTE:
+    ----
     wrapper of itertools.zip_longest
+
     """
     return tuple(_it.zip_longest(*seq, fillvalue=pad))
 
 
 def transposePad(seq: _tp.Sequence[_tp.Sequence[_T]], pad: _T) -> tuple[tuple[_T, ...], ...]:
-    """
-    alias of `takeApartPad`
-    """
+    """Alias of `takeApartPad`."""
     return takeApartPad(seq, pad=pad)
 
 
@@ -742,18 +736,18 @@ def rangeBound(seq: _tp.Sequence[_tp.Sequence[int]]) -> tuple[tuple[int, int], .
 @_tp.overload
 def rangeBound(seq: _tp.Sequence[_tp.Sequence[float]]) -> tuple[tuple[float, float], ...]: ...
 def rangeBound(seq):
-    """
-    find the range of numbers
+    """Find the range of numbers.
 
     Parameter
     -----
     seq: Sequence[Sequence[float or int]]
         a collection of sets of numbers
 
-    Return
-    -----
+    Return:
+    ------
     a tuple containing 2-tuples of float numbers
     `rangeBound[i]` is the (min, max) of `seq[i]`
+
     """
     return tuple((min(s), max(s)) for s in seq)
 
@@ -763,8 +757,7 @@ def rangeBoundOnCoors(pts: _tp.Iterable[_tp.Sequence[int]]) -> tuple[tuple[int, 
 @_tp.overload
 def rangeBoundOnCoors(pts: _tp.Iterable[_tp.Sequence[float]]) -> tuple[tuple[float, float], ...]: ...
 def rangeBoundOnCoors(pts):
-    """
-    find the range of coordinates of points
+    """Find the range of coordinates of points.
 
     Parameter
     -----
@@ -772,18 +765,19 @@ def rangeBoundOnCoors(pts):
         a collection of sets of numbers
         assumed to be of uniform length
 
-    Return
-    -----
+    Return:
+    ------
     a tuple containing 2-tuples of float or int numbers
     `rangeBoundOnCoor[i]` is the (min, max) of `pt[i]`
         over all `pt` in `pts`
 
-    Note
-    -----
+    Note:
+    ----
     `pts` will get consumed if it is a generator
 
     Almost equivalent to `rangeBound(takeApart(pts))`
     but also take non-sequence input
+
     """
     initPt = next(iter(pts))
     minVal = list(initPt)
@@ -796,27 +790,26 @@ def rangeBoundOnCoors(pts):
 
 
 def sgn(x: float) -> int:
-    """
-    compute the signum of a float
+    """Compute the signum of a float.
 
     Parameters
-    -----
+    ----------
     x: float
         the number in question
 
     Returns
-    -----
+    -------
     a int that represents the signum of `x`
     if x == 0, returns 0
     if x > 0, returns 1
     if x < 0, returns -1
+
     """
     return 0 if x == 0 else (1 if x > 0 else -1)
 
 
-def argmax(arr: _tp.Iterable[_T], key: _tp.Callable[[_T], float] = lambda x: _tp.cast(float, x)) -> _tp.Optional[_T]:
-    """
-    find where maximum occurs
+def argmax(arr: _tp.Iterable[_T], key: _tp.Callable[[_T], float] = lambda x: _tp.cast(float, x)) -> _T | None:
+    """Find where maximum occurs.
 
     Parameter
     -----
@@ -827,16 +820,17 @@ def argmax(arr: _tp.Iterable[_T], key: _tp.Callable[[_T], float] = lambda x: _tp
         a callable that computes the (float) key for comparison
         defaults to the identity map
 
-    Return
-    -----
+    Return:
+    ------
     the first item in `arr` (as returned by its iterator)
         that gives the maximal `key` value
     if there is no element in `arr`, returns None
 
-    Note
-    -----
+    Note:
+    ----
     Only enumerate whole `arr` once
     Will consume `arr` if it is a generator
+
     """
     currMaxItem = None
     currMaxKey = -float("Inf")
@@ -847,9 +841,8 @@ def argmax(arr: _tp.Iterable[_T], key: _tp.Callable[[_T], float] = lambda x: _tp
     return currMaxItem
 
 
-def argmin(arr: _tp.Iterable[_T], key: _tp.Callable[[_T], float] = lambda x: _tp.cast(float, x)) -> _tp.Optional[_T]:
-    """
-    find where minimum occurs
+def argmin(arr: _tp.Iterable[_T], key: _tp.Callable[[_T], float] = lambda x: _tp.cast(float, x)) -> _T | None:
+    """Find where minimum occurs.
 
     Parameter
     -----
@@ -860,40 +853,41 @@ def argmin(arr: _tp.Iterable[_T], key: _tp.Callable[[_T], float] = lambda x: _tp
         a callable that computes the (float) key for comparison
         defaults to the identity map
 
-    Return
-    -----
+    Return:
+    ------
     the first item in `arr` (as returned by its iterator)
         that gives the minimum `key` value
     if there is no element in `arr`, returns None
 
-    Note
-    -----
+    Note:
+    ----
     Only enumerate whole `arr` once
     Will consume `arr` if it is a generator
     wrapper of argmax
+
     """
     return argmax(arr, lambda x: -key(x))
 
 
 def gcd(*n: int) -> int:
-    """
-    Compute gcd of integers
+    """Compute gcd of integers.
 
     Parameter
     -----
     *n: int
         the integers to compute gcd for
 
-    Return
-    -----
+    Return:
+    ------
     the (nonnegative) gcd of the given integers
     if no integer is given, return 1
 
-    Note
-    -----
+    Note:
+    ----
     (now) a wrapper of math.gcd
 
     With zero, gcd(x, 0) == abs(x)
+
     """
     if len(n) == 0:
         return 1  # incompat behavior: math.gcd() == 0
@@ -901,29 +895,28 @@ def gcd(*n: int) -> int:
 
 
 def lcm(*n: int) -> int:
-    """
-    Compute lcm of integers
+    """Compute lcm of integers.
 
     Parameter
     -----
     *n: int
         the integers to compute gcd for
 
-    Return
-    -----
+    Return:
+    ------
     the lcm of the given integers
     if no integer is given, return 1
 
-    Note
-    -----
+    Note:
+    ----
     (now) a wrapper of math.lcm
+
     """
     return _math.lcm(*n)
 
 
 class Heap(_tp.Generic[_T]):
-    """
-    simple wrapper for heap based on heapq
+    """simple wrapper for heap based on heapq.
 
     init Parameter
     -----
@@ -945,20 +938,21 @@ class Heap(_tp.Generic[_T]):
         if True, `key` will be ignored, and `key` in `push` and `extend` cannot be None
         defaults to False
 
-    Note
-    -----
+    Note:
+    ----
     See https://stackoverflow.com/a/8875823
 
     Using None (or equivalently a function that returns non-float) as key
         may lead to deteriorating performance
+
     """
 
     __slots__ = ("__data", "__key", "__itemDict", "__idx", "__runtimeKeyOnly")
 
     def __init__(
         self,
-        initItemList: _tp.Optional[_tp.Iterable[_T]] = None,
-        key: _tp.Optional[_tp.Callable[[_T], float]] = None,
+        initItemList: _tp.Iterable[_T] | None = None,
+        key: _tp.Callable[[_T], float] | None = None,
         runtimeKeyOnly: bool = False,
     ):
         self.__runtimeKeyOnly: bool = runtimeKeyOnly
@@ -973,12 +967,11 @@ class Heap(_tp.Generic[_T]):
         if initItemList is not None:
             self.extend(initItemList)
 
-    def push(self, item: _T, key: _tp.Optional[float] = None):
-        """
-        Push an element in the heap
+    def push(self, item: _T, key: float | None = None):
+        """Push an element in the heap.
 
         Parameters
-        -----
+        ----------
         item: T
             the item to be pushed in
 
@@ -988,6 +981,7 @@ class Heap(_tp.Generic[_T]):
             if not None, will ignore `key` function provided and use this value instead
                 this key will not be visible on `pop`
             defaults to None
+
         """
         if self.__runtimeKeyOnly:
             assert key is not None, "key is None when runtimeKeyOnly is set True"
@@ -995,12 +989,11 @@ class Heap(_tp.Generic[_T]):
         _hq.heappush(self.__data, (self.__key(item) if key is None else key, self.__idx))
         self.__idx += 1
 
-    def extend(self, itemList: _tp.Iterable[_T], keyList: _tp.Optional[_tp.Iterable[_tp.Optional[float]]] = None):
-        """
-        Push an iterable of elements in the heap
+    def extend(self, itemList: _tp.Iterable[_T], keyList: _tp.Iterable[float | None] | None = None):
+        """Push an iterable of elements in the heap.
 
         Parameters
-        -----
+        ----------
         itemList: Iterable[T]
             an iterable that contains the items to be pushed in
 
@@ -1009,6 +1002,7 @@ class Heap(_tp.Generic[_T]):
             see description in `push`
             if shorter than `itemList`, all remaining items will use key `None`
             if None, will be treated as an iterable of None
+
         """
         if keyList is None:
             keyList = tuple()
@@ -1022,15 +1016,11 @@ class Heap(_tp.Generic[_T]):
         _hq.heapify(self.__data)
 
     def pop(self) -> _T:
-        """
-        Remove the top element in the heap and return it
-        """
+        """Remove the top element in the heap and return it."""
         return self.__itemDict.pop(_hq.heappop(self.__data)[-1])
 
     def top(self) -> _T:
-        """
-        Get the top element
-        """
+        """Get the top element."""
         return self.__itemDict[self.__data[0][-1]]
 
     def __len__(self) -> int:
@@ -1040,15 +1030,13 @@ class Heap(_tp.Generic[_T]):
         return f"Heap (at 0x{id(self):x}) of {len(self)} item{'s' if len(self) >= 2 else ''}"
 
     def isEmpty(self) -> bool:
-        """
-        Check if the heap is empty
-        """
+        """Check if the heap is empty."""
         return len(self.__data) == 0
 
     def resize(self, newSize: int):
-        """
-        Reduce the heap to (at most) the given size
-        The larger elements are more likely to get removed, but no guarantee on which
+        """Reduce the heap to (at most) the given size.
+
+        The larger elements are more likely to get removed, but no guarantee on which.
         """
         if newSize < len(self):
             for idxPair in self.__data[newSize:]:
@@ -1057,16 +1045,14 @@ class Heap(_tp.Generic[_T]):
             _hq.heapify(self.__data)
 
     def clear(self):
-        """
-        Remove all elements in the heap
-        """
+        """Remove all elements in the heap."""
         self.__data.clear()
         self.__itemDict.clear()
         self.__idx = 0
 
     def discard(self, item: _T) -> bool:
-        """
-        Remove the element in the heap if it exists, and return if any element is removed
+        """Remove the element in the heap if it exists, and return if any element is removed.
+
         If multiple copies of the same item exist in the heap (possibly with different keys),
             does not guarantee which got removed
         """
@@ -1079,12 +1065,11 @@ class Heap(_tp.Generic[_T]):
 
 
 def MinHeap(
-    initItemList: _tp.Optional[_tp.Iterable[_T]] = None,
-    key: _tp.Optional[_tp.Callable[[_T], float]] = None,
+    initItemList: _tp.Iterable[_T] | None = None,
+    key: _tp.Callable[[_T], float] | None = None,
     runtimeKeyOnly: bool = False,
 ) -> Heap[_T]:
-    """
-    Wrapper function to get a min heap. See Heap.__init__ for details
+    """Wrapper function to get a min heap. See Heap.__init__ for details.
 
     Parameter
     -----
@@ -1103,22 +1088,23 @@ def MinHeap(
         if True, `key` will be ignored, and `key` in `push` and `extend` cannot be None
         defaults to False
 
-    Return
-    -----
+    Return:
+    ------
     A min heap as defined with Heap
 
-    Note
-    -----
+    Note:
+    ----
     Wrapper function for better readability
+
     """
     return Heap(initItemList=initItemList, key=key, runtimeKeyOnly=runtimeKeyOnly)
 
 
 def MaxHeap(
-    initItemList: _tp.Optional[_tp.Iterable[_T]] = None, key: _tp.Optional[_tp.Callable[[_T], float]] = None
+    initItemList: _tp.Iterable[_T] | None = None,
+    key: _tp.Callable[[_T], float] | None = None,
 ) -> Heap[_T]:
-    """
-    Wrapper function to get a max heap. See Heap.__init__ for details
+    """Wrapper function to get a max heap. See Heap.__init__ for details.
 
     Parameter
     -----
@@ -1132,15 +1118,16 @@ def MaxHeap(
         (must be comparable and can be multiplied with -1)
         defaults to None
 
-    Return
-    -----
+    Return:
+    ------
     A max heap as defined with Heap
 
-    Note
-    -----
+    Note:
+    ----
     Wrapper function
     MaxHeap is just MinHeap with key().__neg__
     `runtimeKeyOnly` is always set to False (so `key` must be provided)
+
     """
     # TODO: make MaxHeap work for tuple-val key
     if key is None:
@@ -1155,9 +1142,8 @@ def dijkstra(
     neighbourListFunc: _tp.Callable[[_T], _tp.Iterable[_T]],
     goalCheckerFunc: _tp.Callable[[_T], bool],
     aStarHeuristicFunc: _tp.Callable[[_T], float] = (lambda _: 0),
-) -> _tp.Optional[tuple[_T, float]]:
-    """
-    search for minimal cost path via Dijkstra / A*
+) -> tuple[_T, float] | None:
+    """Search for minimal cost path via Dijkstra / A*.
 
     Parameter
     -----
@@ -1189,18 +1175,19 @@ def dijkstra(
             and returns the estimated cost to a goal
         defaults to the constant zero callable
 
-    Return
-    -----
+    Return:
+    ------
     a tuple of [node, cost] where
         `goalCheckerFunc(node)` is True
         `cost` is minimal (assuming the heuristic, if given, is suitable)
     or None, if no such node is found
 
-    Note
-    -----
+    Note:
+    ----
     only for simple cost-minimizing problems
     if you need something more complicated (e.g. getting all goal states, callback),
         just implement the algorithm yourself
+
     """
     h: Heap[tuple[_T, float]] = MinHeap(
         initItemList=((initialNode, 0),), key=(lambda sc: sc[1] + aStarHeuristicFunc(sc[0]))
@@ -1225,8 +1212,7 @@ def dijkstra(
 
 
 def clip(x: float, lb: float = -inf, ub: float = inf) -> float:
-    """
-    clipping a value
+    """Clipping a value.
 
     Parameter
     -----
@@ -1241,39 +1227,39 @@ def clip(x: float, lb: float = -inf, ub: float = inf) -> float:
         the upper bound (inclusive)
         if None, no upper bounding clipping will be done
 
-    Return
-    -----
+    Return:
+    ------
     the clipped value
     if `ub < lb`, will return `lb`
+
     """
     return min(ub, max(lb, x))
 
 
 def countOnes(n: int) -> int:
-    """
-    count ones in the binary representation of a (signed) integer
+    """Count ones in the binary representation of a (signed) integer.
 
     Parameter
     -----
     n: int
         the integer to count
 
-    Return
-    -----
+    Return:
+    ------
     an integer counting the number of ones in the signed binary representation of `n`
         in 2-complement format
     Different from int.bit_count, this takes in account of the sign of `n`
     If `n` is non-negative, the result is the same as `n.bit_count()`
 
-    Note
-    -----
+    Note:
+    ----
     uses int.bit_count, which is only available after 3.10
     if int has not bit_count method, will use the equivalent method as noted in
         the official documentation:
         https://docs.python.org/3/library/stdtypes.html#int.bit_count
 
-    Example
-    -----
+    Example:
+    -------
     >>> (127).bit_count()
     7
     >>> countOnes(127)
@@ -1282,14 +1268,14 @@ def countOnes(n: int) -> int:
     7
     >>> countOnes(-127)
     1
+
     """
     b_c = getattr(int, "bit_count", lambda x: bin(x).count("1"))
     return (1 + n.bit_length() - b_c(-n)) if n < 0 else b_c(n)
 
 
-def inclusiveRange(s: int, e: int, step: _tp.Optional[int] = 1) -> range:
-    """
-    range, but inclusive and auto step
+def inclusiveRange(s: int, e: int, step: int | None = 1) -> range:
+    """range, but inclusive and auto step.
 
     Parameter
     -----
@@ -1304,10 +1290,11 @@ def inclusiveRange(s: int, e: int, step: _tp.Optional[int] = 1) -> range:
         if None, will use 1 if `s <= e`, -1 if `s > e`
         defaults to 1
 
-    Return
-    -----
+    Return:
+    ------
     a range object that produces {s, s + step, ..., e},
     (with appropriate `step` if given None)
+
     """
     if step is None:
         step = 1 if e >= s else -1
@@ -1315,8 +1302,7 @@ def inclusiveRange(s: int, e: int, step: _tp.Optional[int] = 1) -> range:
 
 
 def count(arr: _tp.Iterable[_T], cond: _tp.Callable[[_T], bool] = bool) -> int:
-    """
-    count elements in an iterable that satisfies some condition
+    """Count elements in an iterable that satisfies some condition.
 
     Parameter
     -----
@@ -1327,20 +1313,20 @@ def count(arr: _tp.Iterable[_T], cond: _tp.Callable[[_T], bool] = bool) -> int:
         a callable that checks whether if an element should be counted
         defaults to the bool constructor (check truthfulness)
 
-    Return
-    -----
+    Return:
+    ------
     an int representing the number of elements in `arr` that satisfies `cond`
 
-    NOTE
-    -----
+    NOTE:
+    ----
     wrapper of `sum` and `map`
+
     """
     return sum(1 if cond(ele) else 0 for ele in arr)
 
 
 def countItem(arr: _tp.Iterable[_T], item: _T) -> int:
-    """
-    count elements in an iterable that satisfies some condition
+    """Count elements in an iterable that satisfies some condition.
 
     Parameter
     -----
@@ -1350,52 +1336,53 @@ def countItem(arr: _tp.Iterable[_T], item: _T) -> int:
     item: T
         the item to count in `arr`
 
-    Return
-    -----
+    Return:
+    ------
     an int representing the number of times `item` appears in `arr`
 
-    NOTE
-    -----
+    NOTE:
+    ----
     compare by __eq__
+
     """
     return sum(ele == item for ele in arr)
 
 
-def consoleChar(b: _tp.Optional[bool]) -> str:
-    """
-    helper function for displaying boolean array on console
+def consoleChar(b: bool | None) -> str:
+    """Helper function for displaying boolean array on console.
 
     Parameter
     -----
     b: bool or None
         the boolean to determine if the pixel should be colored
 
-    Return
-    -----
+    Return:
+    ------
     a str consisting of a single character, which is
         U+2588 (FULL BLOCK) if `b` is True
         U+0020 (SPACE) if False
         U+2592 (MEDIUM SHADE) if is None
+
     """
     return "\u2592" if b is None else ("\u2588" if b else "\u0020")
 
 
 def rangeLen(arr: _tp.Sequence) -> range:
-    """
-    get a range to enumerate a sequence
+    """Get a range to enumerate a sequence.
 
     Parameter
     -----
     arr: Sequence
         the sequence to enumerate
 
-    Return
-    -----
+    Return:
+    ------
     a range object that enumerates from 0 to `len(arr)`
 
-    Note
-    -----
+    Note:
+    ----
     wrapper of `range` and `len`, with fewer parentheses
+
     """
     return range(len(arr))
 
@@ -1451,7 +1438,7 @@ class IntegerIntervals:
         # sorted list of 2-tuple components
         self.__contents: list[tuple[int, int]] = list()
         # element count in collection, None if recorded invalidated
-        self.__eleCount: _tp.Optional[int] = 0
+        self.__eleCount: int | None = 0
         if len(initIntervals) != 0:
             for itv in initIntervals:
                 self.add(itv)
@@ -1476,9 +1463,7 @@ class IntegerIntervals:
         return self.__itvContains(n, self.__contents[s - 1])
 
     def __iter__(self) -> _tp.Iterable[int]:
-        """
-        Behavior undefined if collection change mid iteration
-        """
+        """Behavior undefined if collection change mid iteration."""
         assert self.isBounded(), "Cannot iterate from an unbounded collection"
         for itv in self.__contents:
             yield from range(itv[0], itv[1] + 1)
@@ -1495,9 +1480,7 @@ class IntegerIntervals:
 
     # TODO: need testing
     def add(self, interval: tuple[int, int]):
-        """
-        Add an interval to the collection
-        """
+        """Add an interval to the collection."""
         assert self.__itvIsValid(interval), f"Invalid interval: {interval}"
         compoCount = len(self.__contents)
         if compoCount == 0:
@@ -1547,8 +1530,8 @@ class IntegerIntervals:
             self.__eleCount = None
 
     def unionWith(self, *otherCollections: "IntegerIntervals"):
-        """
-        Update self by unioning another collection
+        """Update self by unioning another collection.
+
         wrapper on self.unionWith
         """
         for coll in otherCollections:
@@ -1556,9 +1539,7 @@ class IntegerIntervals:
                 self.add(itv)
 
     def intersectWith(self, interval: tuple[int, int]):
-        """
-        Compute the intersection of the collection with the interval
-        """
+        """Compute the intersection of the collection with the interval."""
         assert self.__itvIsValid(interval), f"Invalid interval: {interval}"
         self.__contents[:] = list(
             map(
@@ -1569,46 +1550,34 @@ class IntegerIntervals:
         self.__eleCount = None
 
     def components(self) -> _tp.Iterable[tuple[int, int]]:
-        """
-        Iterater on all components, from lowest to highest
+        """Iterater on all components, from lowest to highest.
+
         Behavior undefined if collection change mid iteration
         """
         yield from self.__contents
 
     def component(self, idx: int) -> tuple[int, int]:
-        """
-        Return the connection component at `idx`
-        """
+        """Return the connection component at `idx`."""
         return self[idx]
 
     def countComponents(self) -> int:
-        """
-        Return the number of connected components in the collection
-        """
+        """Return the number of connected components in the collection."""
         return len(self.__contents)
 
     def count(self) -> int:
-        """
-        Return the number of integers included in the collection
-        """
+        """Return the number of integers included in the collection."""
         return len(self)
 
     def isEmpty(self) -> bool:
-        """
-        Return whether the collection is empty set
-        """
+        """Return whether the collection is empty set."""
         return len(self.__contents) == 0
 
     def isBounded(self) -> bool:
-        """
-        Return whether the collection is bounded
-        """
+        """Return whether the collection is bounded."""
         return self.isEmpty() or (self.__contents[0][0] > -float("Inf") and self.__contents[-1][1] < float("Inf"))
 
     def isSupersetOf(self, interval: tuple[int, int]) -> bool:
-        """
-        Return whether the collection contains the given interval
-        """
+        """Return whether the collection contains the given interval."""
         assert self.__itvIsValid(interval), f"Invalid interval: {interval}"
         compoCount = len(self.__contents)
         if compoCount == 0:
@@ -1624,26 +1593,22 @@ class IntegerIntervals:
         return s != 0 and self.__contents[s - 1][0] <= interval[0] and interval[1] <= self.__contents[s - 1][1]
 
     def setMinus(self, interval: tuple[int, int]):
-        """
-        Remove the given interval from the collection
-        """
+        """Remove the given interval from the collection."""
         assert self.__itvIsValid(interval), f"Invalid interval: {interval}"
         self.__contents[:] = [newItv for itv in self.__contents for newItv in self.__itvSetminus(itv, interval)]
         self.__eleCount = None
 
     def clear(self):
-        """
-        Reset the whole collection
-        """
+        """Reset the whole collection."""
         self.__contents.clear()
         self.__eleCount = 0
 
 
 def allPairDistances(
-    nodes: _tp.Iterable[_T], distFunc: _tp.Callable[[_T, _T], _tp.Optional[float]]
+    nodes: _tp.Iterable[_T],
+    distFunc: _tp.Callable[[_T, _T], float | None],
 ) -> dict[tuple[_T, _T], float]:
-    """
-    compute pairwise distance with Floyd-Warshall
+    """Compute pairwise distance with Floyd-Warshall.
 
     Parameter
     -----
@@ -1659,15 +1624,16 @@ def allPairDistances(
         expected to return a float representing the edge length,
         or None if no such edge exists
 
-    Return
-    -----
+    Return:
+    ------
     a dict that takes a tuple of 2 int (from `nodes`)
     and return the minimal (directed) distance between them
     (or float('Inf') if unreachable)
 
-    Note
-    -----
+    Note:
+    ----
     n^3 time complexity, n^2 space complexity
+
     """
     nodeSeq = tuple(nodes)
     minDistDict: dict[tuple[_T, _T], float] = dict()
@@ -1688,15 +1654,18 @@ def allPairDistances(
 
 @_tp.overload
 def findSeqPeriod(
-    seq: _tp.Sequence[_T], cond: _tp.Optional[_tp.Callable[[int], bool]], noErrorOnAperiodic: _tp.Literal[True]
-) -> _tp.Optional[tuple[int, int]]: ...
+    seq: _tp.Sequence[_T],
+    cond: _tp.Callable[[int], bool] | None,
+    noErrorOnAperiodic: _tp.Literal[True],
+) -> tuple[int, int] | None: ...
 @_tp.overload
 def findSeqPeriod(
-    seq: _tp.Sequence[_T], cond: _tp.Optional[_tp.Callable[[int], bool]], noErrorOnAperiodic: _tp.Literal[False]
+    seq: _tp.Sequence[_T],
+    cond: _tp.Callable[[int], bool] | None,
+    noErrorOnAperiodic: _tp.Literal[False],
 ) -> tuple[int, int]: ...
 def findSeqPeriod(seq, cond=None, noErrorOnAperiodic=False):
-    """
-    find period of (eventually) periodic sequence
+    """Find period of (eventually) periodic sequence.
 
     Parameter
     -----
@@ -1716,8 +1685,8 @@ def findSeqPeriod(seq, cond=None, noErrorOnAperiodic=False):
         if True, no error will be raise, and return value is None
         defaults to False
 
-    Return
-    -----
+    Return:
+    ------
     a tuple containing 2 int
         the first int is the proposed period
         the second int is the length of irregularity
@@ -1729,20 +1698,21 @@ def findSeqPeriod(seq, cond=None, noErrorOnAperiodic=False):
     the period returned has the minimal length of irregularities
     if multiple periods has the shorest irregularities, the smallest period
 
-    Note
-    -----
+    Note:
+    ----
     l^2 time complexity, 1 space complexity
     is it possible to speed up?
+
     """
     seqLen = len(seq)
     if seqLen <= 1:
         return (seqLen, 0)
-    currOptimal: _tp.Optional[tuple[int, int]] = None
+    currOptimal: tuple[int, int] | None = None
     for t in inclusiveRange(1, seqLen // 2, None):
         if cond is not None and not cond(t):
             continue
         rep = firstIdxSuchThat(
-            range(1, seqLen // t), lambda i: seq[(seqLen - (i + 1) * t) : (seqLen - i * t)] != seq[seqLen - t :]
+            range(1, seqLen // t), lambda i, t=t: seq[(seqLen - (i + 1) * t) : (seqLen - i * t)] != seq[seqLen - t :]
         )
         remainLen = seqLen - t * ((rep + 1) if rep is not None else (seqLen // t))
         if currOptimal is None or remainLen < currOptimal[1]:
@@ -1757,8 +1727,7 @@ def findSeqPeriod(seq, cond=None, noErrorOnAperiodic=False):
 
 
 def extrapolatePeriodicSeq(arr: _tp.Sequence[float], idx: int, inDiff: bool = False) -> float:
-    """
-    extrapolate a periodic sequence
+    """Extrapolate a periodic sequence.
 
     Parameter
     -----
@@ -1780,9 +1749,10 @@ def extrapolatePeriodicSeq(arr: _tp.Sequence[float], idx: int, inDiff: bool = Fa
         if False, will treat the value as periodic
         defaults to False
 
-    Return
-    -----
+    Return:
+    ------
     a float of the extrapolated value
+
     """
     if idx < len(arr):
         return arr[idx]
@@ -1798,10 +1768,13 @@ def extrapolatePeriodicSeq(arr: _tp.Sequence[float], idx: int, inDiff: bool = Fa
 
 
 def integerLattice(
-    dim: int, norm: float, p: float = 1, excludeNeg: bool = False, excludeZero: bool = True
+    dim: int,
+    norm: float,
+    p: float = 1,
+    excludeNeg: bool = False,
+    excludeZero: bool = True,
 ) -> _tp.Iterator[tuple[int, ...]]:
-    """
-    Generates integer coordinates in some sphere
+    """Generates integer coordinates in some sphere.
 
     Parameter
     -----
@@ -1824,11 +1797,12 @@ def integerLattice(
         Determine if the origin point should be omitted
         defaults to True
 
-    Return
-    -----
+    Return:
+    ------
     Generates `dim`-tuples of integers
         that are included in a sphere of L`p` radius `norm`.
     If excludeNeg or excludeZero is True, the corresponding tuples will be omitted.
+
     """
     assert p >= 1
     if dim <= 0 or norm < 0:
@@ -1852,10 +1826,11 @@ def integerLattice(
 
 
 def nearby2DGridPts(
-    pt: tuple[int, int], bd: tuple[tuple[int, int], tuple[int, int]] | tuple[int, int] | None = None, isL1: bool = True
+    pt: tuple[int, int],
+    bd: tuple[tuple[int, int], tuple[int, int]] | tuple[int, int] | None = None,
+    isL1: bool = True,
 ) -> _tp.Iterator[tuple[int, int]]:
-    """
-    Generates integer coordinates near a 2D point
+    """Generates integer coordinates near a 2D point.
 
     Parameter
     -----
@@ -1877,9 +1852,10 @@ def nearby2DGridPts(
         if False, all (8) points generated would have unit L^infty dist with `pt`
         defaults to True
 
-    Return
-    -----
+    Return:
+    ------
     Generates 2-tuples of integers that are neighbours of `pt`
+
     """
     if bd is None:
         bd = ((-intInf, -intInf), (intInf, intInf))
@@ -1896,11 +1872,10 @@ def complexToTuple(c: complex, asInt: _tp.Literal[False]) -> tuple[float, float]
 @_tp.overload
 def complexToTuple(c: complex, asInt: _tp.Literal[True]) -> tuple[int, int]: ...
 def complexToTuple(c, asInt=True):
-    """
-    convert the coordinates of a complex number to tuple of floats
+    """Convert the coordinates of a complex number to tuple of floats.
 
     Parameters
-    -----
+    ----------
     c: complex
         the complex to convert from
 
@@ -1909,15 +1884,16 @@ def complexToTuple(c, asInt=True):
         does not check if each part is numerically int or not
 
     Returns
-    -----
+    -------
     a tuple of 2 floats or a tuple of 2 ints, depending on `asInt`
+
     """
     return (int(c.real), int(c.imag)) if asInt else (c.real, c.imag)
 
 
 class Point:
-    """
-    A wrapper class for using tuple as points in Euclidean space
+    """A wrapper class for using tuple as points in Euclidean space.
+
     If you only need 2D points for addition and comparison only,
         consider using complex numbers (6~10x speedup)
 
@@ -1934,23 +1910,17 @@ class Point:
 
     @classmethod
     def fromIterable(cls, it: _tp.Iterable[float]) -> "Point":
-        """
-        Construct a Point from an Iterable that contains the same value
-        """
+        """Construct a Point from an Iterable that contains the same value."""
         return cls(*it)
 
     @classmethod
     def zero(cls, dim: int) -> "Point":
-        """
-        Construct a Point of zero of given dimension
-        """
+        """Construct a Point of zero of given dimension."""
         return cls.fromIterable((0,) * dim)
 
     @property
     def dim(self) -> int:
-        """
-        The dimension (number of coordinates) of the point
-        """
+        """The dimension (number of coordinates) of the point."""
         return len(self.__coor)
 
     @_tp.overload
@@ -1962,7 +1932,7 @@ class Point:
             assert 0 <= key < self.dim, f"Invalid dimension ({key} not in [0, {self.dim - 1}])"
             return self.__coor[key]
         if isinstance(key, slice):
-            assert 0 <= key.start and (key.stop is None or key.stop <= self.dim), (
+            assert key.start >= 0 and (key.stop is None or key.stop <= self.dim), (
                 f"Invalid slice ({key} on dim {self.dim})"
             )
             return self.__coor[key]
@@ -2066,8 +2036,7 @@ class Point:
         )
 
     def norm(self, p: float = 2) -> float:
-        """
-        Return the L^p norm of the point
+        """Return the L^p norm of the point.
 
         Parameter
         -----
@@ -2076,9 +2045,10 @@ class Point:
             Must be between 1 and float('inf') (inclusive)
             defaults to 2
 
-        Return
-        -----
+        Return:
+        ------
         a float representing the L^p norm of the point
+
         """
         assert p >= 1, f"p ({p}) must be at least 1"
         if p == float("Inf"):
@@ -2094,8 +2064,8 @@ class Point:
 
 
 class MutPoint:
-    """
-    A wrapper class for using tuple as points in Euclidean space
+    """A wrapper class for using tuple as points in Euclidean space.
+
     Point but mutable and not hashable
     If you only need 2D points for addition and comparison only,
         consider using complex numbers (6~10x speedup)
@@ -2110,29 +2080,21 @@ class MutPoint:
 
     @classmethod
     def fromIterable(cls, it: _tp.Iterable[float]) -> "MutPoint":
-        """
-        Construct a Point from an Iterable that contains the same value
-        """
+        """Construct a Point from an Iterable that contains the same value."""
         return cls(*it)
 
     @classmethod
     def zero(cls, dim: int) -> "MutPoint":
-        """
-        Construct a Point of zero of given dimension
-        """
+        """Construct a Point of zero of given dimension."""
         return cls.fromIterable((0,) * dim)
 
     @property
     def dim(self) -> int:
-        """
-        The dimension (number of coordinates) of the point
-        """
+        """The dimension (number of coordinates) of the point."""
         return len(self.__coor)
 
     def asPoint(self) -> Point:
-        """
-        Return a copy of this point as (immutable) Point
-        """
+        """Return a copy of this point as (immutable) Point."""
         return Point.fromIterable(self.__coor)
 
     @_tp.overload
@@ -2144,7 +2106,7 @@ class MutPoint:
             assert 0 <= key < self.dim, f"Invalid dimension ({key} not in [0, {self.dim - 1}])"
             return self.__coor[key]
         if isinstance(key, slice):
-            assert 0 <= key.start and (key.stop is None or key.stop <= self.dim), (
+            assert key.start >= 0 and (key.stop is None or key.stop <= self.dim), (
                 f"Invalid slice ({key} on dim {self.dim})"
             )
             return tuple(self.__coor[key])
@@ -2206,7 +2168,7 @@ class MutPoint:
         else:
             assert self.dim == other.dim
             for i, v in enumerate(other):
-                self.__coor[i] /= other[i]
+                self.__coor[i] /= v
         return self
 
     def __floordiv__(self, other: _tp.Union[int, float, Point, "MutPoint"]) -> Point:
@@ -2223,7 +2185,7 @@ class MutPoint:
         else:
             assert self.dim == other.dim
             for i, v in enumerate(other):
-                self.__coor[i] //= other[i]
+                self.__coor[i] //= v
         return self
 
     def __neg__(self) -> Point:
@@ -2283,8 +2245,7 @@ class MutPoint:
         return any(self.__coor)
 
     def norm(self, p: float = 2) -> float:
-        """
-        Return the L^p norm of the point
+        """Return the L^p norm of the point.
 
         Parameter
         -----
@@ -2293,9 +2254,10 @@ class MutPoint:
             Must be between 1 and float('inf') (inclusive)
             defaults to 2
 
-        Return
-        -----
+        Return:
+        ------
         a float representing the L^p norm of the point
+
         """
         return self.asPoint().norm(p)
 
@@ -2305,8 +2267,7 @@ class MutPoint:
 
 
 def toBase(n: int, b: int) -> tuple[int, ...]:
-    """
-    Convert a number to given base
+    """Convert a number to given base.
 
     Parameter
     -----
@@ -2316,11 +2277,12 @@ def toBase(n: int, b: int) -> tuple[int, ...]:
     b: int
         the target base
 
-    Return
-    -----
+    Return:
+    ------
     a tuple of int, which represents the digits,
         starting from *the LEAST significant digit*
     it is to make that `sum(d * b ** i for i, d in enumerate(toBase(n, b))) == n` holds
+
     """
     assert b > 0
     assert n >= 0
@@ -2338,8 +2300,7 @@ def fromBase(digits: _tp.Sequence[int], b: int, fractionalPartLen: _tp.Literal[0
 @_tp.overload
 def fromBase(digits: _tp.Sequence[int], b: int, fractionalPartLen: int) -> _tp.Union[int, float]: ...
 def fromBase(digits, b, fractionalPartLen=0):
-    """
-    Convert a number to given base
+    """Convert a number to given base.
 
     Parameter
     -----
@@ -2357,20 +2318,21 @@ def fromBase(digits, b, fractionalPartLen=0):
         the fractional part must be put at the end of `digits`
         defaults to 0 (no fractional)
 
-    Return
-    -----
+    Return:
+    ------
     a int or a float (in base 10) that represents the number
 
-    Note
-    -----
+    Note:
+    ----
     suffer from floating point error if has fractional part
 
-    Example
-    -----
+    Example:
+    -------
     >>> fromBase([1, 2], 10)
     12
     >>> fromBase([1, 2], 10, 1)
     1.2
+
     """
     assert b > 0
     assert 0 <= fractionalPartLen <= len(digits)
@@ -2389,8 +2351,7 @@ def fromBase(digits, b, fractionalPartLen=0):
 
 
 def arrayAccess(arr: _tp.Sequence, coor: _tp.Sequence[int]) -> _tp.Any:
-    """
-    Access multi-dimensional array with a point
+    """Access multi-dimensional array with a point.
 
     Parameter
     -----
@@ -2400,14 +2361,15 @@ def arrayAccess(arr: _tp.Sequence, coor: _tp.Sequence[int]) -> _tp.Any:
     coor: Sequence[int]
         the coordinate to access
 
-    Return
-    -----
+    Return:
+    ------
     whatever is in the corresponding location of `coor`
 
-    Note
-    -----
+    Note:
+    ----
     MUCH SLOWER than hardcoded indices
     Only use this for (deep) array access with unknown number of layers
+
     """
     coorPtr = 0
     while coorPtr < len(coor):
@@ -2417,10 +2379,13 @@ def arrayAccess(arr: _tp.Sequence, coor: _tp.Sequence[int]) -> _tp.Any:
 
 
 def matchClosingBracket(
-    s: str, idx: int, closeBracket: str, escapeChar: _tp.Optional[str] = "\\", hasNesting: bool = True
-) -> _tp.Optional[int]:
-    """
-    Find the matching closing bracket
+    s: str,
+    idx: int,
+    closeBracket: str,
+    escapeChar: str | None = "\\",
+    hasNesting: bool = True,
+) -> int | None:
+    r"""Find the matching closing bracket.
 
     Parameter
     -----
@@ -2450,10 +2415,11 @@ def matchClosingBracket(
         if False, other opening bracket are always treated as escaped
         defaults to True
 
-    Return
-    -----
+    Return:
+    ------
     a int that indicates the matching closing bracket following the escape rule,
     or None if no such closing bracket is found
+
     """
     strLen = len(s)
     assert 0 <= idx < strLen
@@ -2477,11 +2443,10 @@ def matchClosingBracket(
 
 
 def diff(arr: _tp.Sequence[float], count: int = 1) -> tuple[float, ...]:
-    """
-    compute the (forward) difference of a sequence
+    """Compute the (forward) difference of a sequence.
 
     Parameters
-    -----
+    ----------
     arr: Sequence[float]
         the sequence to look at
         assumed of length >= `count + 1`
@@ -2498,6 +2463,7 @@ def diff(arr: _tp.Sequence[float], count: int = 1) -> tuple[float, ...]:
         where `diff[i] == arr[i + 1] - diff[i]`
     Otherwise `diff(diff(seq), count - 1)`
     slower than `np.diff`
+
     """
     assert count >= 0, "Cannot diff negative amount"
     assert len(arr) >= count + 1, f"Not enough elements to diff (need {count + 1})"
@@ -2508,9 +2474,7 @@ def diff(arr: _tp.Sequence[float], count: int = 1) -> tuple[float, ...]:
 
 
 class DisjointSet(_tp.Generic[_T]):
-    """
-    A simple disjoint-set structure
-    """
+    """A simple disjoint-set structure."""
 
     __slots__ = ("__parent", "__gpSize", "__isCompressed")
 
@@ -2538,18 +2502,18 @@ class DisjointSet(_tp.Generic[_T]):
         return item in self.__parent
 
     def addItem(self, item: _T) -> None:
-        """
-        Add an item in the disjoint set.
-        If item is already in the set, this function does nothing
-        If item is not in the set, it is added in a group of itself
+        """Add an item in the disjoint set.
+
+        If item is already in the set, this function does nothing.
+        If item is not in the set, it is added in a group of itself.
         """
         if item not in self.__parent:
             self.__parent[item] = item
             self.__gpSize[item] = 1
 
     def getRep(self, item: _T) -> _T:
-        """
-        Return a representative item that is in the same group
+        """Return a representative item that is in the same group.
+
         Items in the same group will always have the same representative item
         """
         if item not in self.__parent:
@@ -2559,17 +2523,13 @@ class DisjointSet(_tp.Generic[_T]):
         return item
 
     def isSameGroup(self, item1: _T, item2: _T) -> bool:
-        """
-        Return whether the two items are in the same group
-        """
+        """Return whether the two items are in the same group."""
         if any(k not in self.__parent for k in (item1, item2)):
             return item1 == item2
         return self.getRep(item1) == self.getRep(item2)
 
     def union(self, item1: _T, item2: _T) -> None:
-        """
-        Union the groups of the two items
-        """
+        """Union the groups of the two items."""
         for k in (item1, item2):
             self.addItem(k)
         item1 = self.getRep(item1)
@@ -2583,9 +2543,9 @@ class DisjointSet(_tp.Generic[_T]):
         self.__isCompressed = False
 
     def __compress(self):
-        """
-        Compress the structure
-        Reassign each parent to rep
+        """Compress the structure.
+
+        Reassign each parent to rep.
         ~O(n ItLn(n)) ~ O(n) time complexity
         """
         if self.__isCompressed:
@@ -2595,31 +2555,24 @@ class DisjointSet(_tp.Generic[_T]):
         self.__isCompressed = True
 
     def groupCount(self) -> int:
-        """
-        Return the number of groups
-        """
+        """Return the number of groups."""
         self.__compress()
         return len(frozenset(self.__parent.values()))
 
     def entriesInSameGroup(self, item: _T) -> frozenset[_T]:
-        """
-        Return the indices that are in the same group as the item
-        """
+        """Return the indices that are in the same group as the item."""
         self.__compress()
         return frozenset(ele for ele in self.__parent if self.__parent[ele] == self.__parent[item])
 
     def groupSize(self, item: _T) -> int:
-        """
-        Return the size of the group that the item belongs to
-        """
+        """Return the size of the group that the item belongs to."""
         self.__compress()
         return sum(1 for par in self.__parent.values() if par == self.__parent[item])
 
     def getGroups(self) -> _tp.Iterable[tuple[_T, ...]]:
-        """
-        Generate all groups, each stored as a tuple
+        """Generate all groups, each stored as a tuple.
 
-        No specific order is posed
+        No specific order is posed.
         """
         self.__compress()
         members = {parent: [] for parent in frozenset(self.__parent.values())}
@@ -2633,10 +2586,10 @@ class DisjointSet(_tp.Generic[_T]):
 
 
 class SegmentTree:
-    """
-    Prop-down segment tree
-    Each update only affects subranges
-    Can be used for hit count on a range
+    """Prop-down segment tree.
+
+    Each update only affects subranges.
+    Can be used for hit count on a range.
 
     NOTE: a bit too slow, not ready for use
     TODO: need more testing
@@ -2648,14 +2601,12 @@ class SegmentTree:
 
     @_dc.dataclass
     class __Node:
-        """
-        Helper class for the node
-        """
+        """Helper class for the node."""
 
         # domain of node, in form prod [a, b)
         dom: "SegmentTree.RangeType"
         # division point to determine child
-        divPt: _tp.Optional[tuple[int, ...]] = _dc.field(init=False, default=None)  # c
+        divPt: tuple[int, ...] | None = _dc.field(init=False, default=None)  # c
         # value of this node
         val: int
         # index of child by location mark
@@ -2669,15 +2620,13 @@ class SegmentTree:
 
         @classmethod
         def __getDivVal(cls, itv: tuple[int, int], domItv: tuple[int, int]) -> int:
-            """
-            Helper function for new divPt
+            """Helper function for new divPt.
+
             if itv is properly contained in domItv, uses itv[0]
             else if itv is not domItc, uses the endpoint that is different
             otherwise, uses a mid point
             """
-            if domItv[0] + 1 <= itv[0] and itv[1] < domItv[1] - 1:
-                return itv[0]
-            elif itv[0] != domItv[0]:
+            if domItv[0] + 1 <= itv[0] and itv[1] < domItv[1] - 1 or itv[0] != domItv[0]:
                 return itv[0]
             elif itv[1] != domItv[1]:
                 return itv[1]
@@ -2691,16 +2640,16 @@ class SegmentTree:
                 return sum(domItv) // 2
 
         def setDivPt(self, interval: "SegmentTree.RangeType"):
-            """
-            Set divPt according to interval
-            Assumed interval \\subseteq self.dom
+            r"""Set divPt according to interval.
+
+            Assumed interval \subseteq self.dom
             Does not check if divPt is set
             """
             self.divPt = tuple(self.__getDivVal(interval[d], self.dom[d]) for d in range(len(self.dom)))
 
         def getChildDom(self, m: tuple[bool, ...]) -> "SegmentTree.RangeType":
-            """
-            Compute what the domain of the designated location mark is
+            """Compute what the domain of the designated location mark is.
+
             Assumed divPt is set
             """
             assert self.divPt is not None, "Attempt to get child domain on node without divPt"
@@ -2711,8 +2660,8 @@ class SegmentTree:
             )
 
         def recalEffVol(self):
-            """
-            Recalculate effVol
+            """Recalculate effVol.
+
             Time complexity: ~2 ** dim
             """
             totalVol = 0
@@ -2729,19 +2678,17 @@ class SegmentTree:
 
     @property
     def dim(self) -> int:
-        """
-        Dimension of the tree
-        """
+        """Dimension of the tree."""
         return self.__dim
 
     def __len__(self) -> int:
         return len(self.__nodeList)
 
     def __incre(self, ptr: int, interval: "SegmentTree.RangeType", val: int):
-        """
-        increment interval by val
+        r"""Increment interval by val.
+
         interval assumed as [a, b)
-        assume interval \\subseteq __nodeList[ptr].dom
+        assume interval \subseteq __nodeList[ptr].dom
         """
         if self.__nodeList[ptr].dom == interval:
             # update nodes and children therein
@@ -2787,8 +2734,7 @@ class SegmentTree:
                 )
 
     def add(self, interval: "SegmentTree.RangeType", val: int = 1):
-        """
-        Add a new interval
+        """Add a new interval.
 
         Parameter
         -----
@@ -2804,9 +2750,7 @@ class SegmentTree:
         self.__incre(0, interval, val)
 
     def getAtPoint(self, pt: tuple[int, ...]) -> int:
-        """
-        Get the hit count at the given point
-        """
+        """Get the hit count at the given point."""
         assert len(pt) == self.__dim, "Dimension mismatch"
         if len(self.__nodeList) == 0:
             return 0
@@ -2820,22 +2764,21 @@ class SegmentTree:
         return self.__nodeList[ptr].val
 
     def maxHit(self) -> tuple[tuple["SegmentTree.RangeType", ...], int]:
-        """
-        Find the max hit
+        """Find the max hit.
 
-        Return
-        -----
+        Return:
+        ------
         a tuple that consists of
             a tuple of ranges, each represents a range that has the maximal hit count
             a integer that represents the maximal hit count
+
         """
         leafIdx = tuple(i for i, n in enumerate(self.__nodeList) if len(n.child) == 0)
         maxVal = max(self.__nodeList[i].val for i in leafIdx)
         return (tuple(self.__nodeList[idx].dom for idx in leafIdx if self.__nodeList[idx].val == maxVal), maxVal)
 
     def countVal(self, valRange: _tp.Union[int, tuple[int, int]]) -> _tp.Union[int, float]:
-        """
-        Count the (hyper)volume that is in the given range
+        """Count the (hyper)volume that is in the given range.
 
         Parameter
         -----
@@ -2844,10 +2787,11 @@ class SegmentTree:
             if int, only count intervals that is exactly this value
             if tuple, count intervals with values in this range (read as [a, b))
 
-        Return
-        -----
+        Return:
+        ------
         The (hyper)range of intervals with the given condition,
             which is either an integer or float('inf')
+
         """
         if isinstance(valRange, int):
             valRange = (valRange, valRange + 1)
@@ -2864,18 +2808,18 @@ class SegmentTree:
 
 
 def longestCommonPrefix(listOfStr: _tp.Sequence[str]) -> str:
-    """
-    Find longest common prefix of the given strings
+    """Find longest common prefix of the given strings.
 
     Parameters
-    -----
+    ----------
     listOfStr: Sequence[str]
         the strings in question
 
     Returns
-    -----
+    -------
     the longest string that is a common prefix of all strings in `listOfStr`,
         which may be the empty string
+
     """
     assert len(listOfStr) != 0
     sampleStr: str = next(iter(listOfStr))
@@ -2890,18 +2834,17 @@ def longestCommonPrefix(listOfStr: _tp.Sequence[str]) -> str:
 
 
 def segmentIntersection(ps: Point, pe: Point, qs: Point, qe: Point) -> _tp.Union[None, Point, tuple[Point, Point]]:
-    """
-    Check if two segments have intersection
+    """Check if two segments have intersection.
 
     Parameters
-    -----
+    ----------
     ps, pe, qs, qe: Point
         the endpoints of the segments to check
         assumed to be 2-dimenisonal
         the two segments should have endpoints (ps, pe), (qs, qe) resp.
 
     Returns
-    -----
+    -------
     Either of None, a Point, or a tuple of 2 Point
     If the two segments have no intersection,
         None
@@ -2913,6 +2856,7 @@ def segmentIntersection(ps: Point, pe: Point, qs: Point, qe: Point) -> _tp.Union
     Note
     -----
     from https://stackoverflow.com/a/565282
+
     """
     assert all(pt.dim == 2 for pt in (ps, pe, qs, qe))
     r = pe - ps
@@ -2956,6 +2900,7 @@ def segmentIntersection(ps: Point, pe: Point, qs: Point, qe: Point) -> _tp.Union
             # case 4
             return None
 
+
 def pointOnSegment(pt: Point, p: Point, q: Point) -> bool:
     assert all(point.dim == 2 for point in (pt, p, q))
     if pt == p or pt == q:
@@ -2971,12 +2916,12 @@ def pointOnSegment(pt: Point, p: Point, q: Point) -> bool:
 
 
 def polygonArea(vertices: _tp.Sequence[Point]) -> float:
-    """
-    Find the area of a 2D polygon with shoelace formula
+    """Find the area of a 2D polygon with shoelace formula.
+
     Assumed no self intersection of edges
 
     Parameters
-    -----
+    ----------
     vertices: Sequence[Point]
         the vertices of the polygon
         assumed to be 2-dimenisonal and given in an edge order
@@ -2984,12 +2929,13 @@ def polygonArea(vertices: _tp.Sequence[Point]) -> float:
             (this includes the first and the last points)
 
     Returns
-    -----
+    -------
     a float representing the area. Always nonnegative
 
     NOTE
     -----
     see https://en.wikipedia.org/wiki/Shoelace_formula
+
     """
     assert all(pt.dim == 2 for pt in vertices)
     doubleArea: float = 0.0
@@ -2999,11 +2945,10 @@ def polygonArea(vertices: _tp.Sequence[Point]) -> float:
 
 
 def insp(inputStr: str, n: int = 5, col: int = -1) -> None:
-    """
-    Inspect the first few lines of the input
+    """Inspect the first few lines of the input.
 
     Parameters
-    -----
+    ----------
     inputStr: str
         the input.
         assumed to be a (long) strings of lines
@@ -3021,6 +2966,7 @@ def insp(inputStr: str, n: int = 5, col: int = -1) -> None:
     Return
     -----
     None
+
     """
     for _, line in zip(range(n), inputStr.splitlines()):
         colLimit: int = len(line)
@@ -3030,11 +2976,10 @@ def insp(inputStr: str, n: int = 5, col: int = -1) -> None:
 
 
 def diagonals(arr: _tp.Sequence[_tp.Sequence[_T]], isAntiDiag: bool = False) -> tuple[tuple[_T, ...], ...]:
-    """
-    Collect the diagonals of a rectangular array
+    """Collect the diagonals of a rectangular array.
 
     Parameters
-    -----
+    ----------
     arr: Sequence[Sequence[T]]
         the input array
         Assumed to be rectangular, that is each row in arr has the same length
@@ -3044,12 +2989,13 @@ def diagonals(arr: _tp.Sequence[_tp.Sequence[_T]], isAntiDiag: bool = False) -> 
         defaults to False
 
     Returns
-    -----
+    -------
     a tuple of tuple of the diagonal elements
     if isAntiDiag is True, will return all anti-diagonals
     the diagonal sequence will start with the element with the smallest first index,
         and the diagonals are list from top to bottom
         (diagonal: (0, m - 1) to (n - 1, 0); anti-diagonal: (0, 0) to (n - 1, m - 1))
+
     """
     n = len(arr)
     m = len(arr[0])
@@ -3065,11 +3011,10 @@ def diagonals(arr: _tp.Sequence[_tp.Sequence[_T]], isAntiDiag: bool = False) -> 
 
 
 def findPattIn2DStr(strArr: _tp.Sequence[str], rePattStr: _tp.Sequence[str]) -> tuple[tuple[int, int], ...]:
-    """
-    Find all (overlapping) matches of a 2D pattern in a 2D str array
+    """Find all (overlapping) matches of a 2D pattern in a 2D str array.
 
     Parameters
-    -----
+    ----------
     arr: Sequence[str]
         the input 2D array of str
         each element in arr represents a (horizontal) row
@@ -3081,9 +3026,10 @@ def findPattIn2DStr(strArr: _tp.Sequence[str], rePattStr: _tp.Sequence[str]) -> 
             only that the start of the pattern are on the same column
 
     Returns
-    -----
+    -------
     a tuple of 2D coordinates as tuple[int, int]
         each coordinate represents the location of the first character of the first row
+
     """
     n = len(strArr)
     m = len(rePattStr)
@@ -3106,11 +3052,10 @@ def in2DRange(pt: Point, n: int, m: int) -> bool: ...
 @_tp.overload
 def in2DRange(pt: MutPoint, n: int, m: int) -> bool: ...
 def in2DRange(pt, n, m):
-    """
-    Check if a point is in the given range
+    """Check if a point is in the given range.
 
     Parameters
-    -----
+    ----------
     pt: tuple[int, int], or Point, or MutPoint
         the point to check
         assumed to be of length 2 (2D point)
@@ -3119,25 +3064,26 @@ def in2DRange(pt, n, m):
         the range bound
 
     Returns
-    -----
+    -------
     a bool that indicates whether pt in in the range [0, n) x [0, m)
+
     """
     assert len(pt) == 2, "Not a 2D point"
     return 0 <= pt[0] < n and 0 <= pt[1] < m
 
 
 def rangeSum(rg: range) -> int:
-    """
-    Compute the sum of a range.
-    Functionally equivalent to sum(rg), although faster
+    """Compute the sum of a range.
+
+    Functionally equivalent to sum(rg), although faster.
 
     Parameters
-    -----
+    ----------
     rg: range
         the range to be summed on
 
     Returns
-    -----
+    -------
     an int that represents the sum of elements in the range
 
     Note
@@ -3145,6 +3091,7 @@ def rangeSum(rg: range) -> int:
     naive `sum(rg)` seems to be O(n) (instead of O(1))
     CPython does not have such optimization
     (due to lack of consensus? see https://github.com/python/cpython/issues/107868)
+
     """
     rgLen = (rg.stop - rg.start + rg.step - 1) // rg.step
     if rgLen <= 0:
@@ -3217,18 +3164,18 @@ class CachedFunction:
 
 
 def cache(user_function: _tp.Callable) -> CachedFunction:
-    """
-    Horrible implementation of functools.cache (maxsize=None)
-    Do not use it for anything serious, only for inspecting para stats and debugging
+    """Horrible implementation of functools.cache (maxsize=None).
+
+    Do not use it for anything serious, only for inspecting para stats and debugging.
 
     Parameters
-    -----
+    ----------
     user_function: Callable
         the function to be cached
         should only take positional parameters
 
     Returns
-    -----
+    -------
     a CachedFunction object that can act as a Callable
         which passes all parameters to `user_function`
 
@@ -3240,37 +3187,30 @@ def cache(user_function: _tp.Callable) -> CachedFunction:
         missCount: an integer that indicates the number of cache misses
         hitDict: a dict with input para as key and hit count as val
         cacheDict: the cache as a dict
+
     """
     return CachedFunction(user_function)
 
 
 @_dc.dataclass(frozen=True)
 class BlockGeometry:
-    """
-    An immutable dataclass of a connected component on a 2D grid,
-        as is connected by its 4 immediate neighbours
-    """
+    """An immutable dataclass of a connected component on a 2D grid, as is connected by its 4 immediate neighbours."""
 
     @_dc.dataclass(unsafe_hash=True, frozen=True)
     class Edge:
-        """
-        An immutable dataclass to represent an edge of a connected component
-        """
+        """An immutable dataclass to represent an edge of a connected component."""
 
         endpoints: tuple[tuple[int, int], tuple[int, int]]
         outward_dir: tuple[int, int]
 
         @property
         def isHorizontal(self) -> bool:
-            """
-            Returns whether the edge is horizontal
-            """
+            """Returns whether the edge is horizontal."""
             return self.outward_dir[0] == 0
 
         @property
         def length(self) -> int:
-            """
-            Returns the (grid) length of the edge
+            """Returns the (grid) length of the edge.
 
             NOTE that if the endpoints are the same, the length is 1
             """
@@ -3281,29 +3221,23 @@ class BlockGeometry:
 
     @property
     def area(self) -> int:
-        """
-        Returns the number of grid blocks in the component
-        """
+        """Returns the number of grid blocks in the component."""
         return len(self.nodes)
 
     @_ft.cached_property
     def perimeter(self) -> int:
-        """
-        Returns the total length of the edges of the component
-        """
+        """Returns the total length of the edges of the component."""
         return sum(e.length for e in self.edges)
 
     @property
     def countEdge(self) -> int:
-        """
-        Returns the number of edges the component has
-        """
+        """Returns the number of edges the component has."""
         return len(self.edges)
 
     @staticmethod
     def __getCorner__(e1: Edge, e2: Edge, takeInternal: bool = False) -> tuple[int, int] | None:
-        """
-        Return the corner block of two edges
+        """Return the corner block of two edges.
+
         If `takeInternal` is False,
             the corner block is the block with two common sides with the edges
             which is outside the component if the corner is an inward one
@@ -3323,8 +3257,7 @@ class BlockGeometry:
 
     @_ft.cached_property
     def corners(self) -> tuple[tuple[int, int], ...]:
-        """
-        Returns a tuple of corners of the edges
+        """Returns a tuple of corners of the edges.
 
         A corner of two adjacent edges is the block that has two common sides with the edges
         If it belongs to the component, the corner is an outward corner
@@ -3362,8 +3295,7 @@ class BlockGeometry:
 
     @_ft.cached_property
     def boundaryEnds(self) -> tuple[tuple[int, int], ...]:
-        """
-        Returns a tuple of endpoints of boundaries
+        """Returns a tuple of endpoints of boundaries.
 
         Unlike corners(), these endpoints are guaranteed to be in the component
         An outward corner is also a boundary endpoint
@@ -3406,11 +3338,10 @@ class BlockGeometry:
 
 
 def gridCompGeometry(grid: _tp.Sequence[_tp.Sequence[_T]]) -> tuple[tuple[_T, BlockGeometry], ...]:
-    """
-    Compute some geometry on components on a 2D grid
+    """Compute some geometry on components on a 2D grid.
 
     Parameters
-    -----
+    ----------
     grid: Sequence[Sequence[T]]
         the 2D grid
         assumed each element in grid has the same length
@@ -3418,7 +3349,7 @@ def gridCompGeometry(grid: _tp.Sequence[_tp.Sequence[_T]]) -> tuple[tuple[_T, Bl
             by the coordinates with the same value on the grid
 
     Returns
-    -----
+    -------
     a tuple of tuples each containing
         a symbol of type T that is used to identify the component
         a BlockGeometry object that describes the component
@@ -3430,6 +3361,7 @@ def gridCompGeometry(grid: _tp.Sequence[_tp.Sequence[_T]]) -> tuple[tuple[_T, Bl
     TODO
     -----
     Algo looks bad
+
     """
     n = len(grid)
     m = len(grid[0])
@@ -3491,12 +3423,12 @@ def gridCompGeometry(grid: _tp.Sequence[_tp.Sequence[_T]]) -> tuple[tuple[_T, Bl
 
 
 def compressionRatio(data: str | bytes, level: int = -1) -> float:
-    """
-    Compute the compress ratio using zlib.
-    Can be used to detect (visual) regularity
+    """Compute the compress ratio using zlib.
+
+    Can be used to detect (visual) regularity.
 
     Parameters
-    -----
+    ----------
     data: str or bytes
         the input data
         if str, will be converted to bytes with utf-8 encoding
@@ -3508,12 +3440,13 @@ def compressionRatio(data: str | bytes, level: int = -1) -> float:
             defaults to -1
 
     Returns
-    -----
+    -------
     a float number that represents the compresss ratio with given config
 
     Note
     -----
     Only meaningful when compared to a ground noise compression ratio
+
     """
     assert -1 <= level <= 9, f"{level=} is not supported"
     from zlib import compress as _compress
@@ -3524,8 +3457,7 @@ def compressionRatio(data: str | bytes, level: int = -1) -> float:
 
 
 class Trie:
-    """
-    A simple implementation of the trie structure
+    """A simple implementation of the trie structure.
 
     init parameter
     -----
@@ -3548,22 +3480,22 @@ class Trie:
                 self.insertElement(ele)
 
     def insertElement(self, ele: _tp.Iterable[_T]) -> int:
-        """
-        insert the item in the trie
+        """Insert the item in the trie.
 
         parameter
         -----
         ele: Iterable[T]
             the item to insert
 
-        return
-        -----
+        return:
+        ------
         the index of the inserted item in the trie.
         This index may be used as a unique identifier of the node in the trie
 
-        note
-        -----
+        note:
+        ----
         if `ele` is an iterator, it will be consumed
+
         """
         ptr = 0
         for x in ele:
@@ -3575,8 +3507,7 @@ class Trie:
         return ptr
 
     def advance(self, nextItem: _T, ptr: int = 0) -> int | None:
-        """
-        move to the next position from the given identifier according to the instruction
+        """Move to the next position from the given identifier according to the instruction.
 
         parameter
         -----
@@ -3587,38 +3518,37 @@ class Trie:
             the identifier of original position to move from
             defaults to 0 (the root)
 
-        return
-        -----
+        return:
+        ------
         an integer as the identifier of the new position,
             or None if there is no position to move to
         if `ptr` does not indicate a valid node in the trie, also returns None
+
         """
         if ptr >= len(self.items):
             return None
         return self.items[ptr].child.get(nextItem, None)
 
     def hasItemAt(self, ptr: int) -> bool:
-        """
-        determine if there exists an item at the given node identifier
-        """
+        """Determine if there exists an item at the given node identifier."""
         return 0 <= ptr < len(self.items) and self.items[ptr].hasItem
 
     def contains(self, ele: _tp.Iterable[_T]) -> bool:
-        """
-        Determine if a given element has been inserted into the trie
+        """Determine if a given element has been inserted into the trie.
 
         parameter
         -----
         ele: Iterable[T]
             the element to check
 
-        return
-        -----
+        return:
+        ------
         a bool indicating whether the element has been inserted into the trie
 
-        note
-        -----
+        note:
+        ----
         if `ele` is an iterator, it will be consumed
+
         """
         ptr = 0
         for x in ele:
@@ -3629,22 +3559,22 @@ class Trie:
 
 
 def findMaxCliques(edges: dict[_T, _tp.Sequence[_T]]) -> _tp.Iterator[tuple[_T, ...]]:
-    """
-    Find the maximal cliques in a graph
+    """Find the maximal cliques in a graph.
 
     parameter
     -----
     edges: dict[T, Sequence[T]]
         the adjacent list of the graph recording the edges
 
-    return
-    -----
+    return:
+    ------
     an iterator yielding the nodes of all maximal cliques stored in a tuple
 
-    NOTE
-    -----
+    NOTE:
+    ----
     uses Bron-Kerbosch algo
     max clique problem is NP and runtime of this algo is exponential
+
     """
     buff: list[tuple[set[_T], set[_T], set[_T]]] = []
     p: set[_T] = set()
@@ -3666,8 +3596,7 @@ def findMaxCliques(edges: dict[_T, _tp.Sequence[_T]]) -> _tp.Iterator[tuple[_T, 
 
 
 def findMaxCliqueContaining(edges: dict[_T, _tp.Sequence[_T]], nodes: _tp.Iterable[_T] | None = None) -> tuple[_T, ...]:
-    """
-    Find the maximal clique in a graph containing given nodes
+    """Find the maximal clique in a graph containing given nodes.
 
     parameter
     -----
@@ -3679,10 +3608,11 @@ def findMaxCliqueContaining(edges: dict[_T, _tp.Sequence[_T]], nodes: _tp.Iterab
         if None, will pick an arbitrary node in the graph (so output some clique)
         defaults to None
 
-    return
-    -----
+    return:
+    ------
     a tuple of nodes of the maximal clique that contains all given nodes
     If the given nodes does not form a clique, return a empty tuple
+
     """
     feasibleNodes = set(edges.keys())
     if nodes is None:
