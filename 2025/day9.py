@@ -1,6 +1,5 @@
 import AOCInit
 import util
-from functools import cache
 
 if __name__ != "__main__":
     exit()
@@ -48,6 +47,7 @@ for (x1, y1), (x2, y2) in zip(compressedPts, compressedPts[1:] + [compressedPts[
         x += d[0]
         y += d[1]
 
+
 def isInside(i, j):
     global compressedGrid
     if compressedGrid[i][j] is None:
@@ -61,23 +61,26 @@ def isInside(i, j):
         compressedGrid[i][j] = (total // 2) % 2 == 1
     return compressedGrid[i][j]
 
-maxArea = -1
-for i in range(k):
-    for j in range(i + 1, k):
-        pt1, pt2 = compressedPts[i], compressedPts[j]
-        a, b = min(pt1[0], pt2[0]), min(pt1[1], pt2[1])
-        c, d = max(pt1[0], pt2[0]), max(pt1[1], pt2[1])
-        valid = True
-        for x in range(a, c + 1):
-            if not isInside(x, b) or not isInside(x, d):
+
+candidates = [
+    (realArea(compressedPts[i], compressedPts[j]), compressedPts[i], compressedPts[j])
+    for i in range(k)
+    for j in range(i + 1, k)
+]
+candidates.sort(reverse=True)
+for area, pt1, pt2 in candidates:
+    a, b = min(pt1[0], pt2[0]), min(pt1[1], pt2[1])
+    c, d = max(pt1[0], pt2[0]), max(pt1[1], pt2[1])
+    valid = True
+    for x in range(a, c + 1):
+        if not isInside(x, b) or not isInside(x, d):
+            valid = False
+            break
+    if valid:
+        for y in range(b, d + 1):
+            if not isInside(a, y) or not isInside(c, y):
                 valid = False
                 break
-        if valid:
-            for y in range(b, d + 1):
-                if not isInside(a, y) or not isInside(c, y):
-                    valid = False
-                    break
-        if valid:
-            maxArea = max(maxArea, realArea(pt1, pt2))
-print(maxArea)
-
+    if valid:
+        print(area)
+        break

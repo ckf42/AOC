@@ -3100,6 +3100,8 @@ def rangeSum(rg: range) -> int:
 
 
 class Timer:
+    """a simple class to tic/toc."""
+
     @classmethod
     def _format_(cls, count_ns: int) -> str:
         if count_ns >= 10**9:
@@ -3115,24 +3117,27 @@ class Timer:
         self.enabled: bool = enabled
 
     def start(self) -> None:
+        """Start tic."""
         self.enabled = True
         self.initPerfTime: int = _time.perf_counter_ns()
         self.initProcTime: int = _time.process_time_ns()
         self.lastPerfTime: int = self.initPerfTime
         self.lastProcTime: int = self.initProcTime
 
-    def check(self) -> None:
+    def check(self, tag: str = "") -> None:
+        """Check time since last tic."""
         if not self.enabled:
             return
         newPerf = _time.perf_counter_ns()
         newProc = _time.process_time_ns()
         if self.enabled:
-            print("> Wall: " + self._format_(newPerf - self.lastPerfTime))
-            print("> Proc: " + self._format_(newProc - self.lastProcTime))
+            print(f"{tag}> Wall: " + self._format_(newPerf - self.lastPerfTime))
+            print(f"{tag}> Proc: " + self._format_(newProc - self.lastProcTime))
         self.lastPerfTime = newPerf
         self.lastProcTime = newProc
 
     def stop(self) -> None:
+        """Stop the timer."""
         if not self.enabled:
             return
         self.check()
