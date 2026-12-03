@@ -11,21 +11,26 @@ inp = inp.strip()
 step = {c: i for i, c in enumerate("roygbv")}
 
 
-def get_dist(x):
-    idx = 0
-    m = 0
-    for c in x:
-        mm = step[c]
-        if mm > m:
-            idx += mm - m
-        else:
-            idx += mm + 6 - m
-        m = mm
-    return idx
-
-
+contains = [False] * 6
+contains[step["r"]] = True
+idx = 0
+m = 0
+for c in inp:
+    contains[step[c]] = True
+    mm = step[c]
+    if mm > m:
+        idx += mm - m
+    else:
+        idx += mm + 6 - m
+    m = mm
 # part 1
-print(get_dist(inp))
+print(idx)
 
 # part 2
-print(get_dist("".join(sorted(inp, key=lambda c: (6 - step[c]) % 6))))
+res = len(inp) * 6
+prev = 6
+for i in range(5, 0, -1):
+    if contains[i]:
+        res -= prev - i
+        prev = i
+print(res)
