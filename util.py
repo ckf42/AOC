@@ -3637,10 +3637,54 @@ def findMaxCliqueContaining(edges: dict[_T, _tp.Sequence[_T]], nodes: _tp.Iterab
     return tuple(chosenNodes)
 
 
-def findMaxK(k: int, items: _tp.Iterable[_T]) -> tuple[_T, ...]:
+def findMaxK(k: int, items: _tp.Iterable[_T]) -> list[_T]:
+    """Find the k maximal items in a sequence.
+
+    Parameter
+    ---------
+    k: int
+        the number of maximal items to get
+
+    items: Iterable[T]
+        the items
+
+    Return:
+    ------
+    a list containing the k largest items in `items`
+
+    Note:
+    ----
+    uses heap, O(n log k)
+
+    """
     h: list[_T] = []
     for x in items:
         _hq.heappush(h, x)
         if len(h) > k:
             _hq.heappop(h)
-    return tuple(h)
+    return h
+
+
+def neighbourPairs(items: _tp.Iterable[_T]) -> _tp.Iterable[tuple[_T, _T]]:
+    """Generate pairs of neighbours in a sequence.
+
+    Parameter
+    ---------
+    items: Iterable[T]
+        items to generate pairs from
+
+    Return:
+    ------
+    a generator that generates zip(items[:-1], items[1:])
+
+    Note:
+    ----
+    also works on generator
+
+    """
+    it = iter(items)
+    item1 = None
+    item2 = next(it)
+    for item in it:
+        item1, item2 = item2, item
+        yield item1, item2
