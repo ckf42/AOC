@@ -31,18 +31,23 @@ print(count)
 count = 0
 for i in range(l):
     x1, y1 = nodes[i]
-    for j in range(l):
-        if i == j:
-            continue
+    for j in range(i + 1, l):
         x2, y2 = nodes[j]
-        dx, dy = y1 - y2, x2 - x1
+        dx, dy = x2 - x1, y2 - y1
+        if not (dx >= 0 and dy > 0):
+            continue
+        sx, sy = x1 + x2, y1 + y2
+        if (sx + dy) % 2 != 0:
+            continue
+        ax, ay = (sx + dy) // 2, (sy - dx) // 2
+        bx, by = (sx - dy) // 2, (sy + dx) // 2
         if (
-            0 <= x1 + dx < n
-            and 0 <= x2 + dx < n
-            and 0 <= y1 + dy < m
-            and 0 <= y2 + dy < m
-            and graph[x1 + dx][y1 + dy] == "#"
-            and graph[x2 + dx][y2 + dy] == "#"
+            0 <= ax < n
+            and 0 <= bx < n
+            and 0 <= ay < m
+            and 0 <= by < m
+            and graph[ax][ay] == "#"
+            and graph[bx][by] == "#"
         ):
             count += 1
-print(count // 4)
+print(count)
