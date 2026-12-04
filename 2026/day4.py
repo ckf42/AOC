@@ -14,15 +14,19 @@ colors = "roygbv"
 def complen(barcode):
     l = len(barcode)
     for testlen in range(1, l):
-        choices = [set(colors) for _ in range(testlen)]
         fail = False
-        for i, c in enumerate(barcode):
-            idx = i % testlen
-            if len(choices[idx]) == 0 or (c != "?" and c not in choices[idx]):
-                fail = True
+        for i in range(testlen):
+            choice = '?'
+            for c in barcode[i::testlen]:
+                if c == '?':
+                    continue
+                if choice == '?':
+                    choice = c
+                elif choice != c:
+                    fail = True
+                    break
+            if fail:
                 break
-            if c != "?":
-                choices[idx] = set((c,))
         if not fail:
             return testlen
     return l
