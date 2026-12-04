@@ -34,11 +34,9 @@ for i in range(l):
     for j in range(i + 1, l):
         x2, y2 = nodes[j]
         dx, dy = x2 - x1, y2 - y1
-        if not (dx >= 0 and dy > 0):
+        if not (dx >= 0 and dy > 0) or (dx + dy) % 2 != 0:
             continue
         sx, sy = x1 + x2, y1 + y2
-        if (sx + dy) % 2 != 0:
-            continue
         ax, ay = (sx + dy) // 2, (sy - dx) // 2
         bx, by = (sx - dy) // 2, (sy + dx) // 2
         if (
