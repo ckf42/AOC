@@ -3665,7 +3665,7 @@ def findMaxK(k: int, items: _tp.Iterable[_T]) -> list[_T]:
     return h
 
 
-def neighbourPairs(items: _tp.Iterable[_T]) -> _tp.Iterable[tuple[_T, _T]]:
+def neighbourPairs(items: _tp.Iterable[_T], /, cycle: bool = False) -> _tp.Iterable[tuple[_T, _T]]:
     """Generate pairs of neighbours in a sequence.
 
     Parameter
@@ -3673,9 +3673,13 @@ def neighbourPairs(items: _tp.Iterable[_T]) -> _tp.Iterable[tuple[_T, _T]]:
     items: Iterable[T]
         items to generate pairs from
 
+    cycle: bool
+        whether at the end of `items` we shuold yield a pair `(last, first)`
+
     Return:
     ------
-    a generator that generates zip(items[:-1], items[1:])
+    a generator that generates `zip(items[:-1], items[1:])`,
+    except if `cycle` is True, in which case `zip(items, items[1:] + [items[0]])`
 
     Note:
     ----
@@ -3685,6 +3689,9 @@ def neighbourPairs(items: _tp.Iterable[_T]) -> _tp.Iterable[tuple[_T, _T]]:
     it = iter(items)
     item1 = None
     item2 = next(it)
+    first = item2
     for item in it:
         item1, item2 = item2, item
-        yield item1, item2
+        yield (item1, item2)
+    if cycle:
+        yield (item2, first)
