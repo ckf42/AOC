@@ -74,7 +74,7 @@ def getInput(d: int, y: int, force: bool = False) -> str:
     try:
         if force:
             raise FileNotFoundError
-        with _Path(f"input{d}").open("rt") as f:
+        with _Path(f"../{y}/input{d}").open("rt") as f:
             return f.read()
     except FileNotFoundError:
         pass
@@ -90,7 +90,7 @@ def getInput(d: int, y: int, force: bool = False) -> str:
                 )
             ) as resp:
                 rt = resp.fp.read().decode()
-                with _Path(f"input{d}").open("wt") as f:
+                with _Path(f"../{y}/input{d}").open("wt") as f:
                     print(rt, file=f, end="")
             assert rt is not None, "Failed to get input"
             print("Input fetched")
@@ -2833,6 +2833,9 @@ def longestCommonPrefix(listOfStr: _tp.Sequence[str]) -> str:
     return sampleStr[:ptr]
 
 
+def crossProd(pt1: Point, pt2: Point) -> float:
+    return pt1[0] * pt2[1] - pt1[1] * pt2[0]
+
 def segmentIntersection(ps: Point, pe: Point, qs: Point, qe: Point) -> _tp.Union[None, Point, tuple[Point, Point]]:
     """Check if two segments have intersection.
 
@@ -2869,10 +2872,6 @@ def segmentIntersection(ps: Point, pe: Point, qs: Point, qe: Point) -> _tp.Union
         rr = r.innerProd(r)
     if rr == 0:
         return ps if ps == qs else None
-
-    def crossProd(pt1: Point, pt2: Point) -> float:
-        return pt1[0] * pt2[1] - pt1[1] * pt2[0]
-
     rxs = crossProd(r, s)
     pqxr = crossProd(ps - qs, r)
     if rxs == 0:
@@ -2908,10 +2907,6 @@ def pointOnSegment(pt: Point, p: Point, q: Point) -> bool:
     if p == q:
         return False
     a, b = pt - p, q - p
-
-    def crossProd(pt1: Point, pt2: Point) -> float:
-        return pt1[0] * pt2[1] - pt1[1] * pt2[0]
-
     return crossProd(a, b) == 0 and a.innerProd(b) > 0
 
 
@@ -3689,7 +3684,7 @@ def neighbourPairs(items: _tp.Iterable[_T], /, cycle: bool = False) -> _tp.Itera
     it = iter(items)
     item1 = None
     item2 = next(it)
-    first = item2
+    first = item2 if cycle else None
     for item in it:
         item1, item2 = item2, item
         yield (item1, item2)
