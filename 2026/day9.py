@@ -78,9 +78,7 @@ def getChoices(i, j):
 
 
 def evalGrid(g):
-    return sum(
-        baseVal.get(g[i][j], 0) * (1 + i + 1000 * j) for i in range(n) for j in range(m)
-    )
+    return sum(baseVal.get(g[i][j], 0) * (1 + i + 1000 * j) for i in range(n) for j in range(m))
 
 
 # part 1
@@ -97,15 +95,11 @@ while updated:
             grid[i][j] = next(iter(choices))
             updated = True
 
-# for r in grid:
-#     print("".join(r))
 
 print(evalGrid(grid))
 
 
 # part 2
-timer = util.Timer()
-
 blanks = [(i, j) for i in range(n) for j in range(m) if grid[i][j] == "."]
 
 
@@ -118,19 +112,13 @@ def looping(i, j, c):
     return a == b
 
 
-def getChoice2(i, j, isLast=False):
-    if isLast:
-        return list(getChoices(i, j))
-    return [c for c in getChoices(i, j) if not looping(i, j, c)]
-
-
 def backtrack(idx):
     if idx == len(blanks):
         return True
     i, j = blanks[idx]
-    # if grid[i][j] != ".":
-    #     return backtrack(idx + 1)
-    for c in getChoice2(i, j, idx == len(blanks) - 1):
+    for c in getChoices(i, j):
+        if idx != len(blanks) - 1 and looping(i, j, c):
+            continue
         grid[i][j] = c
         if backtrack(idx + 1):
             return True
@@ -140,5 +128,3 @@ def backtrack(idx):
 
 assert backtrack(0)
 print(evalGrid(grid))
-
-timer.stop()
