@@ -18,32 +18,13 @@ for g, n, m in grids:
     robots = [(i, j) for i in range(n) for j in range(m) if g[i][j] == "@"]
     shelters = [(i, j) for i in range(n) for j in range(m) if g[i][j] == "S"]
     nr = len(robots)
-    # part 1
-    dists = dict()
-    for rb in robots:
-        dist = dict()
-        q = deque([rb])
-        d = 0
-        while (s := len(q)) != 0:
-            for _ in range(s):
-                x, y = q.popleft()
-                dist[(x, y)] = d
-                for i, j in util.nearby2DGridPts((x, y), (n, m)):
-                    if g[i][j] in ".S@" and (i, j) not in dist:
-                        q.append((i, j))
-            d += 1
-        for sh in shelters:
-            dists[rb] = {sh: dist[sh] for sh in shelters if sh in dist}
-        assert len(dists[rb]) == 1
-    total_part1 *= sum(tuple(dists[rb].values())[0] for rb in robots)
-
-    # part 2
     hmap = [None for _ in range(nr)]
-    for i, rb in enumerate(robots):
-        dist = dict()
-        sh = list(dists[rb].keys())[0]
+
+    # part 1
+    for sh in shelters:
         q = deque([sh])
         d = 0
+        dist = dict()
         while (s := len(q)) != 0:
             for _ in range(s):
                 pt = q.popleft()
@@ -54,7 +35,12 @@ for g, n, m in grids:
                     if g[x][y] != "#" and (x, y) not in dist:
                         q.append((x, y))
             d += 1
-        hmap[i] = dist
+        reachableRobots = [i for i, rb in enumerate(robots) if rb in dist]
+        assert len(reachableRobots) == 1
+        hmap[reachableRobots[0]] = dist
+    total_part1 *= sum(hmap[i][rb] for i, rb in enumerate(robots))
+
+    # part 2
     h = [(0, 0, tuple(coor for rb in robots for coor in rb))]
     visited = set()
     while len(h) != 0:
