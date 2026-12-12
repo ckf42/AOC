@@ -111,12 +111,9 @@ acc = [(2026, 2026)]
 accList = []
 for cmd in revInst[::-1]:
     for itv in sorted(cmd(acc)):
-        while True:
-            if len(accList) == 0 or accList[-1][1] + 1 < itv[0]:
-                accList.append(itv)
-                break
-            else:
-                a, b = accList.pop()
-                itv = (a, max(b, itv[1]))
+        while len(accList) != 0 and accList[-1][1] + 1 >= itv[0]:
+            a, b = accList.pop()
+            itv = (a, max(b, itv[1]))
+        accList.append(itv)
     acc, accList = accList, []
 print(sum(b - a + 1 for a, b in acc))

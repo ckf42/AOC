@@ -41,6 +41,7 @@ Third party c++ libraries:
 | 2023 |  50 / 50   |
 | 2024 |  50 / 50   |
 | 2025 |  24 / 24   |
+| 2026 |  24 / 24   |
 <!-- progress table end -->
 
 

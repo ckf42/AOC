@@ -35,7 +35,7 @@ def main():
     with solTempLoc.open(mode="r") as f:
         fileContent = f.readlines()
     if day == 25 or (int(year) >= 2025 and day == 12):
-        fileContent[-2] = "# no part 2"
+        fileContent[-2] = "# no part 2" + (' :(' if int(year) >= 2025 else '')
     with outputFilePath.open(mode="w") as f:
         for line in fileContent:
             print(line.rstrip().replace("{{day}}", str(day)).replace("{{year}}", year), file=f)
